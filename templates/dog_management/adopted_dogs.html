@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>หมาที่รับเลี้ยงแล้ว | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/common-ui.css') }}" rel="stylesheet">
+    <style>
+        /* Page-specific styles only */
+        
+        body {
+            background-color: var(--bg-primary);
+            font-family: "Kanit", sans-serif;
+        }
+        
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background-color: var(--sidebar-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 15px 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: #154a96;
+            color: #ffc107;
+        }
+        
+        .content {
+            margin-left: 240px;
+            padding: 30px;
+        }
+        
+        .top-bar {
+            background-color: var(--sidebar-color);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 0px !important;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            width: calc(100vw - 240px);
+            margin-left: -30px;
+            margin-right: -30px;
+            margin-top: -30px;
+            padding-left: 60px;
+            padding-right: 60px;
+        }
+        
+        .adopted-table {
+            table-layout: fixed;
+            width: 100%;
+            min-width: 1400px;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #dee2e6;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: var(--main-color);
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: var(--main-color-dark);
+        }
+        
+        .adopted-table th {
+            background: var(--main-color);
+            color: var(--white);
+            border: 2px solid var(--sidebar-color);
+            font-weight: 600;
+            padding: 12px 8px;
+            text-align: center;
+            border-radius: 0px !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 120px;
+            text-overflow: ellipsis;
+            font-size: 0.85rem;
+        }
+        
+        .adopted-table td {
+            vertical-align: middle;
+            padding: 12px 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border: 2px solid #dee2e6;
+            font-size: 0.9rem;
+            text-align: center;
+            max-width: 200px;
+        }
+        
+        .adopted-table tr:hover {
+            background-color: rgba(5, 44, 101, 0.05);
+        }
+        
+        .adopted-table tbody tr {
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .adopted-table tbody tr:last-child {
+            border-bottom: none;
+        }
+        /* กำหนดความกว้างของแต่ละคอลัมน์ */
+        
+        .adopted-table th:nth-child(1),
+        .adopted-table td:nth-child(1) {
+            width: 6%;
+            min-width: 60px;
+        }
+        
+        .adopted-table th:nth-child(2),
+        .adopted-table td:nth-child(2) {
+            width: 12%;
+            min-width: 100px;
+        }
+        
+        .adopted-table th:nth-child(3),
+        .adopted-table td:nth-child(3) {
+            width: 15%;
+            min-width: 120px;
+        }
+        
+        .adopted-table th:nth-child(4),
+        .adopted-table td:nth-child(4) {
+            width: 10%;
+            min-width: 80px;
+        }
+        
+        .adopted-table th:nth-child(5),
+        .adopted-table td:nth-child(5) {
+            width: 8%;
+            min-width: 70px;
+        }
+        
+        .adopted-table th:nth-child(6),
+        .adopted-table td:nth-child(6) {
+            width: 10%;
+            min-width: 80px;
+        }
+        
+        .adopted-table th:nth-child(7),
+        .adopted-table td:nth-child(7) {
+            width: 12%;
+            min-width: 100px;
+        }
+        
+        .adopted-table th:nth-child(8),
+        .adopted-table td:nth-child(8) {
+            width: 12%;
+            min-width: 100px;
+        }
+        
+        .adopted-table th:nth-child(9),
+        .adopted-table td:nth-child(9) {
+            width: 15%;
+            min-width: 120px;
+        }
+        
+        .adopted-table th:nth-child(10),
+        .adopted-table td:nth-child(10) {
+            width: 15%;
+            min-width: 120px;
+        }
+        
+        .adopted-table th:nth-child(11),
+        .adopted-table td:nth-child(11) {
+            width: 10%;
+            min-width: 80px;
+        }
+        
+        .adopted-table th:nth-child(12),
+        .adopted-table td:nth-child(12) {
+            width: 8%;
+            min-width: 80px;
+        }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 0px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        /* สถิติการ์ดให้มีความสูงเท่ากัน */
+        
+        .stats-card {
+            height: 100%;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid;
+            position: relative;
+        }
+        
+        .stats-card.primary {
+            border-top-color: #007bff;
+        }
+        
+        .stats-card.success {
+            border-top-color: #28a745;
+        }
+        
+        .stats-card.pink {
+            border-top-color: #e91e63;
+        }
+        
+        .stats-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 18px;
+        }
+        
+        .stats-icon.primary {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .stats-icon.success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .stats-icon.pink {
+            background-color: #e91e63;
+            color: white;
+        }
+        
+        .stats-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .stats-title {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .stats-status {
+            font-size: 0.75rem;
+            color: #28a745;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .status-adopted {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .dog-image {
+            height: 60px;
+            width: 60px;
+            object-fit: cover;
+            border-radius: 0px;
+            border: 2px solid #dee2e6;
+        }
+        /* Gender badge styling */
+        
+        .badge.bg-male {
+            background: linear-gradient(135deg, #2196f3, #1976d2) !important;
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .badge.bg-female {
+            background: linear-gradient(135deg, #e91e63, #c2185b) !important;
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column">
+        <div class="p-3 fs-4 border-bottom"><i class="fas fa-dog me-2"></i>เจ้าหน้าที่</div>
+        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-chart-line me-2"></i>Dashboard</a>
+        <a href="{{ url_for('manage_dogs') }}" class="{% if request.endpoint == 'manage_dogs' %}active{% endif %}"><i class="fas fa-dog me-2"></i>จัดการหมา</a>
+        <a href="{{ url_for('adopted_dogs') }}" class="{% if request.endpoint == 'adopted_dogs' %}active{% endif %}"><i class="fas fa-heart me-2"></i>หมาที่รับเลี้ยงแล้ว</a>
+        <a href="{{ url_for('add_dog') }}" class="{% if request.endpoint == 'add_dog' %}active{% endif %}"><i class="fas fa-plus-circle me-2"></i>เพิ่มหมาใหม่</a>
+        <a href="{{ url_for('adoption_requests_page') }}" class="{% if request.endpoint == 'adoption_requests_page' %}active{% endif %}"><i class="fas fa-hand-holding-heart me-2"></i>คำขอรับเลี้ยง</a>
+        <a href="{{ url_for('manage_donations') }}" class="{% if request.endpoint == 'manage_donations' %}active{% endif %}"><i class="fas fa-coins me-2"></i>บริจาคที่รออนุมัติ</a>
+        <a href="{{ url_for('dog_found_reports') }}" class="{% if request.endpoint == 'dog_found_reports' %}active{% endif %}"><i class="fas fa-map-marker-alt me-2"></i>รายงานหมาพบ</a>
+        <a href="{{ url_for('manage_user_permissions') }}" class="{% if request.endpoint == 'manage_user_permissions' %}active{% endif %}"><i class="fas fa-user-shield me-2"></i>สิทธิ์ผู้ใช้</a>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Top Bar -->
+        <div class="top-bar d-flex justify-content-between align-items-center mb-4">
+            <div class="fs-5"><i class="fas fa-heart me-2"></i>หมาที่รับเลี้ยงแล้ว</div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm" style="min-width: 120px;">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </a>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+
+
+
+        <!-- Main Content -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-filter"></i> ฟิลเตอร์และค้นหา
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <label for="breedFilter" class="form-label">กรองตามพันธุ์</label>
+                    <select class="form-control" id="breedFilter" onchange="filterDogs()">
+                        <option value="">ทั้งหมด</option>
+                        {% set breed_list = [] %}
+                        {% for dog in dogs %}
+                            {% if dog.breed and dog.breed.name not in breed_list %}
+                                {% set _ = breed_list.append(dog.breed.name) %}
+                                <option value="{{ dog.breed.name }}">{{ dog.breed.name }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="sizeFilter" class="form-label">กรองตามขนาด</label>
+                    <select class="form-control" id="sizeFilter" onchange="filterDogs()">
+                        <option value="">ทั้งหมด</option>
+                        {% set size_list = [] %}
+                        {% for dog in dogs %}
+                            {% if dog.size and dog.size.name not in size_list %}
+                                {% set _ = size_list.append(dog.size.name) %}
+                                <option value="{{ dog.size.name }}">{{ dog.size.name }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="searchInput" class="form-label">ค้นหาตามชื่อหมา</label>
+                    <input type="text" class="form-control" id="searchInput" placeholder="พิมพ์ชื่อหมา..." onkeyup="filterDogs()">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button class="btn-custom w-100" onclick="clearFilters()">
+                        <i class="fas fa-refresh me-2"></i>ล้างฟิลเตอร์
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dogs Table -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-list"></i> รายการหมาที่รับเลี้ยงแล้ว
+            </div>
+
+            <div class="shadow-box">
+                <div class="table-responsive">
+                    <table class="table adopted-table">
+                        <thead>
+                            <tr>
+                                <th>ลำดับ</th>
+                                <th>ชื่อหมา</th>
+                                <th>พันธุ์</th>
+                                <th>เพศ</th>
+                                <th>อายุ</th>
+                                <th>ขนาด</th>
+                                <th>สี</th>
+                                <th>สถานะ</th>
+                                <th>ชื่อผู้รับเลี้ยง</th>
+                                <th>เจ้าหน้าที่อนุมัติ</th>
+                                <th>รูปภาพ</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dogsTableBody">
+                            {% if dogs %} {% for dog in dogs %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ dog.name }}</td>
+                                <td>{{ dog.breed.name if dog.breed else '-' }}</td>
+                                <td>
+                                    {% if dog.gender %} {% if dog.gender == 'male' or dog.gender == 'ผู้' %}
+                                    <span class="badge bg-male"><i class="fas fa-mars me-1"></i>ผู้</span> {% elif dog.gender == 'female' or dog.gender == 'เมีย' %}
+                                    <span class="badge bg-female"><i class="fas fa-venus me-1"></i>เมีย</span> {% else %}
+                                    <span class="badge bg-secondary">{{ dog.gender }}</span> {% endif %} {% else %}
+                                    <span class="text-muted">-</span> {% endif %}
+                                </td>
+                                <td>{{ dog.age|format_age(dog.age_unit or 'ปี') }}</td>
+                                <td>{{ dog.size.name if dog.size else '-' }}</td>
+                                <td>{{ dog.color.name if dog.color else '-' }}</td>
+                                <td>
+                                    <span class="badge bg-success">รับเลี้ยงแล้ว</span>
+                                </td>
+                                <td>
+                                    {% if dog.adoptions %} {% set approved_adoption = dog.adoptions|selectattr('status.name', 'in', ['approved', 'อนุมัติแล้ว'])|first %} {% if approved_adoption and approved_adoption.user %}
+                                    <span class="badge bg-info">{{ approved_adoption.user.full_name or approved_adoption.user.username or '-' }}</span> {% else %}
+                                    <span class="text-muted">-</span> {% endif %} {% else %}
+                                    <span class="text-muted">-</span> {% endif %}
+                                </td>
+                                <td>
+                                    {% if dog.adoptions %} {% set approved_adoption = dog.adoptions|selectattr('status.name', 'in', ['approved', 'อนุมัติแล้ว'])|first %} {% if approved_adoption and approved_adoption.approved_by %}
+                                    <div class="d-flex flex-column align-items-center">
+                                        <span class="badge bg-success mb-1">{{ approved_adoption.approved_by.full_name or approved_adoption.approved_by.username }}</span> {% if approved_adoption.approved_at %}
+                                        <small class="text-muted">{{ approved_adoption.approved_at.strftime('%d/%m/%Y %H:%M') }}</small> {% endif %}
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted">-</span> {% endif %} {% else %}
+                                    <span class="text-muted">-</span> {% endif %}
+                                </td>
+                                <td>
+                                    {% if dog.image %}
+                                    <img src="{{ url_for('static', filename='uploads/' ~ dog.image) }}" alt="รูปหมา" class="dog-image"> {% else %}
+                                    <span class="text-muted">ไม่มีรูป</span> {% endif %}
+                                </td>
+                                <td>
+                                    <button class="btn btn-danger btn-sm delete-dog-btn" data-dog-id="{{ dog.id }}" data-dog-name="{{ dog.name|e }}" title="ลบข้อมูลหมา">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %} {% else %}
+                            <tr>
+                                <td colspan="12" class="text-center text-muted py-4">
+                                    <i class="fas fa-heart-broken fa-2x mb-2"></i>
+                                    <br>ยังไม่มีหมาที่รับเลี้ยงแล้ว
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Auto-dismiss flash messages after 2 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-dismiss flash messages
+            const flashMessages = document.querySelectorAll('.alert');
+            flashMessages.forEach(function(message) {
+                setTimeout(function() {
+                    const bsAlert = new bootstrap.Alert(message);
+                    bsAlert.close();
+                }, 2000);
+            });
+        });
+
+        // Filter functions
+        function filterDogs() {
+            const breedFilter = document.getElementById('breedFilter').value.toLowerCase();
+            const sizeFilter = document.getElementById('sizeFilter').value.toLowerCase();
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            const tableBody = document.getElementById('dogsTableBody');
+            const rows = tableBody.getElementsByTagName('tr');
+
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                const breed = row.cells[2].textContent.toLowerCase();
+                const size = row.cells[5].textContent.toLowerCase();
+                const name = row.cells[1].textContent.toLowerCase();
+
+                const breedMatch = !breedFilter || breed.includes(breedFilter);
+                const sizeMatch = !sizeFilter || size.includes(sizeFilter);
+                const nameMatch = !searchInput || name.includes(searchInput);
+
+                if (breedMatch && sizeMatch && nameMatch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+        }
+
+        function clearFilters() {
+            document.getElementById('breedFilter').value = '';
+            document.getElementById('sizeFilter').value = '';
+            document.getElementById('searchInput').value = '';
+            filterDogs();
+        }
+
+        // Delete dog function
+        function deleteDog(dogId, dogName) {
+            if (confirm(`คุณแน่ใจหรือไม่ที่จะลบข้อมูลหมา "${dogName}"? การดำเนินการนี้ไม่สามารถย้อนกลับได้`)) {
+                // Create a form to submit the delete request
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/delete_adopted_dog';
+
+                // Add CSRF token if available
+                const csrfToken = document.querySelector('meta[name="csrf-token"]');
+                if (csrfToken) {
+                    const csrfInput = document.createElement('input');
+                    csrfInput.type = 'hidden';
+                    csrfInput.name = 'csrf_token';
+                    csrfInput.value = csrfToken.getAttribute('content');
+                    form.appendChild(csrfInput);
+                }
+
+                // Add dog ID
+                const dogIdInput = document.createElement('input');
+                dogIdInput.type = 'hidden';
+                dogIdInput.name = 'dog_id';
+                dogIdInput.value = dogId;
+                form.appendChild(dogIdInput);
+
+                // Submit the form
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        // Event delegation for delete buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.delete-dog-btn')) {
+                    const button = e.target.closest('.delete-dog-btn');
+                    const dogId = button.getAttribute('data-dog-id');
+                    const dogName = button.getAttribute('data-dog-name');
+                    deleteDog(dogId, dogName);
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

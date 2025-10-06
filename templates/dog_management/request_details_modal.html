@@ -1,0 +1,124 @@
+<div class="row">
+    <div class="col-md-6">
+        <h6 class="fw-bold text-primary mb-3">ข้อมูลผู้แจ้ง</h6>
+        <table class="table table-borderless">
+            <tr>
+                <td class="fw-bold" style="width: 40%;">ชื่อ:</td>
+
+                <td>{{ request.name or 'ไม่ระบุ' }}</td>
+            </tr>
+            <tr>
+                <td class="fw-bold">เบอร์โทรศัพท์:</td>
+                <td>
+                    {% if request.phone %}
+                    <a href="tel:{{ request.phone }}" class="text-decoration-none">
+                        {{ request.phone }} <i class="fas fa-phone text-primary"></i>
+                    </a> {% else %}
+                    <span class="text-muted">ไม่ระบุ</span> {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td class="fw-bold">วันที่แจ้ง:</td>
+                <td>
+                    {% if request.created_at %} {{ request.created_at.strftime('%d/%m/%Y เวลา %H:%M') }} {% else %}
+                    <span class="text-muted">ไม่ระบุ</span> {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td class="fw-bold">สถานะ:</td>
+                <td>
+                    {% if request.status == 'pending' %}
+                    <span class="badge bg-warning">รอดำเนินการ</span> {% elif request.status == 'contacted' %}
+                    <span class="badge bg-info">ติดต่อแล้ว</span> {% elif request.status == 'completed' %}
+                    <span class="badge bg-success">เสร็จสิ้น</span> {% elif request.status == 'cancelled' %}
+                    <span class="badge bg-danger">ยกเลิก</span> {% else %}
+                    <span class="badge bg-secondary">{{ request.status or 'ไม่ระบุ' }}</span> {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="col-md-6">
+        <h6 class="fw-bold text-primary mb-3">ลักษณะหมาที่ต้องการ</h6>
+        <table class="table table-borderless">
+            <tr>
+                <td class="fw-bold" style="width: 40%;">ขนาด:</td>
+                <td>
+                    {% if request.dog_size == 'small' %} เล็ก (น้ำหนักน้อยกว่า 10 กก.) {% elif request.dog_size == 'medium' %} กลาง (น้ำหนัก 10-25 กก.) {% elif request.dog_size == 'large' %} ใหญ่ (น้ำหนักมากกว่า 25 กก.) {% else %}
+                    <span class="text-muted">ไม่ระบุ</span> {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td class="fw-bold">อายุ:</td>
+                <td>
+                    {% if request.dog_age == 'puppy' %} ลูกหมา (น้อยกว่า 1 ปี) {% elif request.dog_age == 'young' %} วัยรุ่น (1-3 ปี) {% elif request.dog_age == 'adult' %} วัยผู้ใหญ่ (3-7 ปี) {% elif request.dog_age == 'senior' %} วัยชรา (มากกว่า 7 ปี) {% else %}
+                    <span class="text-muted">ไม่ระบุ</span> {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td class="fw-bold">เพศ:</td>
+                <td>
+                    {% if request.dog_gender == 'male' %} ตัวผู้ {% elif request.dog_gender == 'female' %} ตัวเมีย {% elif request.dog_gender == 'any' %} ไม่จำกัด {% else %}
+                    <span class="text-muted">ไม่ระบุ</span> {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td class="fw-bold">พันธุ์:</td>
+                <td>{{ request.dog_breed or '<span class="text-muted">ไม่ระบุ</span>' | safe }}</td>
+            </tr>
+            <tr>
+                <td class="fw-bold">สี:</td>
+                <td>{{ request.dog_color or '<span class="text-muted">ไม่ระบุ</span>' | safe }}</td>
+            </tr>
+            <tr>
+                <td class="fw-bold">ประสบการณ์:</td>
+                <td>
+                    {% if request.experience == 'none' %} ไม่มีประสบการณ์ {% elif request.experience == 'some' %} มีประสบการณ์บ้าง {% elif request.experience == 'experienced' %} มีประสบการณ์มาก {% elif request.experience == 'expert' %} เชี่ยวชาญ {% else %}
+                    <span class="text-muted">ไม่ระบุ</span> {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+{% if request.special_requirements %}
+<div class="row mt-3">
+    <div class="col-12">
+        <h6 class="fw-bold text-primary mb-2">ความต้องการพิเศษ</h6>
+        <div class="alert alert-info">
+            {{ request.special_requirements }}
+        </div>
+    </div>
+</div>
+{% endif %} {% if request.reason %}
+<div class="row mt-3">
+    <div class="col-12">
+        <h6 class="fw-bold text-primary mb-2">เหตุผลที่ต้องการรับเลี้ยง</h6>
+        <div class="alert alert-warning">
+            {{ request.reason }}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <button type="button" class="btn btn-primary me-2" data-request-id="{{ request.id }}" data-phone="{{ request.phone or '' }}" onclick="contactRequesterModal(this.dataset.requestId, this.dataset.phone)">
+            <i class="fas fa-phone me-2"></i>ติดต่อผู้แจ้ง
+        </button>
+        <button type="button" class="btn btn-success me-2" data-request-id="{{ request.id }}" onclick="findMatchingDogs(this.dataset.requestId)">
+            <i class="fas fa-search me-2"></i>หาหมาที่ตรงกับความต้องการ
+        </button>
+        <button type="button" class="btn btn-info me-2" data-request-id="{{ request.id }}" onclick="updateStatusModal(this.dataset.requestId, 'contacted')">
+            <i class="fas fa-check me-2"></i>ทำเครื่องหมายว่าติดต่อแล้ว
+        </button>
+        <button type="button" class="btn btn-warning me-2" data-request-id="{{ request.id }}" onclick="updateStatusModal(this.dataset.requestId, 'completed')">
+            <i class="fas fa-check-double me-2"></i>ทำเครื่องหมายว่าเสร็จสิ้น
+        </button>
+        <button type="button" class="btn btn-danger" data-request-id="{{ request.id }}" onclick="deleteRequestModal(this.dataset.requestId)">
+            <i class="fas fa-trash me-2"></i>ลบคำขอ
+        </button>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/dog_requests.js') }}"></script>

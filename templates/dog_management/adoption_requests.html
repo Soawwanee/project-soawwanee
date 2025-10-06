@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>คำขอรับเลี้ยง | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/common-ui.css') }}" rel="stylesheet">
+    <style>
+        /* Page-specific styles only */
+        
+        body {
+            background-color: var(--bg-primary);
+            font-family: "Kanit", sans-serif;
+        }
+        
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background-color: var(--sidebar-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 15px 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: #154a96;
+            color: #ffc107;
+        }
+        
+        .content {
+            margin-left: 240px;
+            padding: 30px;
+        }
+        
+        .top-bar {
+            background-color: var(--sidebar-color);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 0px !important;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            width: calc(100vw - 240px);
+            margin-left: -30px;
+            margin-right: -30px;
+            margin-top: -30px;
+            padding-left: 60px;
+            padding-right: 60px;
+        }
+        
+        h2 {
+            color: var(--main-color);
+            font-weight: bold;
+        }
+        
+        .adoption-table th {
+            background: var(--main-color);
+            color: var(--white);
+            border: 2px solid var(--sidebar-color);
+            font-weight: 600;
+            padding: 16px 20px;
+            text-align: center;
+            border-radius: 0px !important;
+            white-space: nowrap;
+            min-width: 120px;
+        }
+        
+        .adoption-table td {
+            vertical-align: middle;
+            padding: 16px 20px;
+            border: 2px solid #dee2e6;
+            white-space: nowrap;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .adoption-table tr:hover {
+            background-color: rgba(5, 44, 101, 0.05);
+        }
+        
+        .adoption-table tbody tr {
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .adoption-table tbody tr:last-child {
+            border-bottom: none;
+        }
+        /* Gender badge styling */
+        
+        .badge.bg-pink {
+            background-color: #e91e63 !important;
+            color: white;
+        }
+        
+        .badge.bg-blue {
+            background-color: #2196f3 !important;
+            color: white;
+        }
+        
+        .badge.bg-male {
+            background: linear-gradient(135deg, #2196f3, #1976d2) !important;
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .badge.bg-female {
+            background: linear-gradient(135deg, #e91e63, #c2185b) !important;
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        /* Management column styling */
+        
+        .adoption-table td:last-child {
+            background-color: var(--white) !important;
+            border: 2px solid #dee2e6;
+            padding: 12px 8px;
+        }
+        
+        .adoption-table td:last-child .btn {
+            margin: 1px;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.4rem;
+            min-width: 70px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        
+        .adoption-table td:last-child .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        /* Table responsive with horizontal scroll */
+        
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #dee2e6;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: var(--main-color);
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: var(--main-color-dark);
+        }
+        
+        img.report-img {
+            max-width: 100px;
+            border-radius: 0px !important;
+            object-fit: cover;
+        }
+        
+        .btn-secondary {
+            background-color: #eaf2fc;
+            color: var(--primary-blue);
+            border: 2px solid #bcd6f7;
+            font-weight: 500;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #d6e7fa;
+        }
+        
+        .btn-info {
+            background-color: var(--primary-blue-light);
+            border: none;
+            color: var(--sidebar-color);
+            font-weight: 500;
+        }
+        
+        .btn-info:hover {
+            background-color: var(--bg-secondary);
+        }
+        
+        .btn-warning {
+            background-color: var(--secondary-orange);
+            color: #212529;
+            border: none;
+            font-weight: 500;
+        }
+        
+        .btn-warning:hover {
+            background-color: var(--secondary-orange-dark);
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            border: none;
+            font-weight: 500;
+        }
+        
+        .btn-danger:hover {
+            background-color: #bb2d3b;
+        }
+        /* Override Bootstrap border-radius */
+        
+        .card,
+        .card-header,
+        .card-body {
+            border-radius: 0px !important;
+        }
+        
+        .btn {
+            border-radius: 0px !important;
+        }
+        
+        .alert {
+            border-radius: 0px !important;
+        }
+        
+        .shadow-sm {
+            border-radius: 0px !important;
+        }
+        /* Override any other Bootstrap elements */
+        
+        .container,
+        .row,
+        .col-md-3,
+        .col-md-6,
+        .col-12 {
+            border-radius: 0px !important;
+        }
+        /* House Photo Modal Styles */
+        
+        .house-photo-btn {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .house-photo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .house-photo-modal .modal-content {
+            background: transparent;
+            border: none;
+        }
+        
+        .house-photo-modal .modal-header {
+            border: none;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+        }
+        
+        .house-photo-modal .modal-body {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .house-photo-modal .modal-footer {
+            border: none;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+        }
+        
+        .house-photo-modal img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        /* Admin Notes Styling */
+        
+        .admin-notes-container {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .admin-notes-text {
+            font-size: 0.85rem;
+            line-height: 1.3;
+            color: #495057;
+            background-color: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            display: inline-block;
+            max-width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column">
+        <div class="p-3 fs-4 border-bottom"><i class="fas fa-dog me-2"></i>เจ้าหน้าที่</div>
+        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-chart-line me-2"></i>Dashboard</a>
+        <a href="{{ url_for('manage_dogs') }}" class="{% if request.endpoint == 'manage_dogs' %}active{% endif %}"><i class="fas fa-dog me-2"></i>จัดการหมา</a>
+        <a href="{{ url_for('adopted_dogs') }}" class="{% if request.endpoint == 'adopted_dogs' %}active{% endif %}"><i class="fas fa-heart me-2"></i>หมาที่รับเลี้ยงแล้ว</a>
+        <a href="{{ url_for('add_dog') }}" class="{% if request.endpoint == 'add_dog' %}active{% endif %}"><i class="fas fa-plus-circle me-2"></i>เพิ่มหมาใหม่</a>
+        <a href="{{ url_for('adoption_requests_page') }}" class="{% if request.endpoint == 'adoption_requests_page' %}active{% endif %}"><i class="fas fa-hand-holding-heart me-2"></i>คำขอรับเลี้ยง</a>
+        <a href="{{ url_for('manage_donations') }}" class="{% if request.endpoint == 'manage_donations' %}active{% endif %}"><i class="fas fa-coins me-2"></i>บริจาคที่รออนุมัติ</a>
+        <a href="{{ url_for('dog_found_reports') }}" class="{% if request.endpoint == 'dog_found_reports' %}active{% endif %}"><i class="fas fa-map-marker-alt me-2"></i>รายงานหมาพบ</a>
+        <a href="{{ url_for('manage_user_permissions') }}" class="{% if request.endpoint == 'manage_user_permissions' %}active{% endif %}"><i class="fas fa-user-shield me-2"></i>สิทธิ์ผู้ใช้</a>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Top Bar -->
+        <div class="top-bar d-flex justify-content-between align-items-center mb-4">
+            <div class="fs-5"><i class="fas fa-hand-holding-heart me-2"></i>คำขอรับเลี้ยง</div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm" style="min-width: 120px;">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </a>
+            </div>
+        </div>
+
+
+        <!-- Main Content -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-list"></i> รายการคำขอรับเลี้ยงหมา
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %} {% for category, message in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else 'warning' if category == 'warning' else 'danger' }} alert-dismissible fade show" role="alert">
+                <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'warning' else 'times-circle' }} me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %} {% endif %} {% endwith %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover adoption-table">
+                    <thead>
+                        <tr>
+                            <th class="text-center align-middle">ลำดับ</th>
+                            <th class="text-center align-middle">ชื่อผู้ขอ</th>
+                            <th class="text-center align-middle">เบอร์โทรศัพท์</th>
+                            <th class="text-center align-middle">อีเมล</th>
+                            <th class="text-center align-middle">ที่อยู่</th>
+                            <th class="text-center align-middle">รูปภาพบ้าน</th>
+                            <th class="text-center align-middle">วิธีการรับหมา</th>
+                            <th class="text-center align-middle">ประสบการณ์กับสุนัข</th>
+                            <th class="text-center align-middle">วันที่ต้องการรับเลี้ยง</th>
+                            <th class="text-center align-middle">ชื่อหมา</th>
+                            <th class="text-center align-middle">สี</th>
+                            <th class="text-center align-middle">อายุ</th>
+                            <th class="text-center align-middle">เพศ</th>
+                            <th class="text-center align-middle">พันธุ์</th>
+                            <th class="text-center align-middle">วันที่ขอ</th>
+                            <th class="text-center align-middle">เหตุผล</th>
+                            <th class="text-center align-middle">สถานะ</th>
+                            <th class="text-center align-middle">ผู้อนุมัติ</th>
+                            <th class="text-center align-middle">รายละเอียดจากเจ้าหน้าที่</th>
+                            <th class="text-center align-middle">การจัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for request in adoption_requests %}
+                        <tr>
+                            <td class="text-center align-middle">{{ loop.index }}</td>
+                            <td class="text-center align-middle" title="{{ request.user.full_name if request.user and request.user.full_name else request.fullname or '-' }}">{{ request.user.full_name if request.user and request.user.full_name else request.fullname or '-' }}</td>
+                            <td class="text-center align-middle" title="{{ request.user.phone if request.user and request.user.phone else request.phone or '-' }}">{{ request.user.phone if request.user and request.user.phone else request.phone or '-' }}</td>
+                            <td class="text-center align-middle" title="{{ request.user.email if request.user and request.user.email else request.email or '-' }}">{{ request.user.email if request.user and request.user.email else request.email or '-' }}</td>
+                            <td class="text-center align-middle" title="{{ request.user.living_environment if request.user and request.user.living_environment else request.address or '-' }}">{{ request.user.living_environment if request.user and request.user.living_environment else request.address or '-' }}</td>
+                            <td class="text-center align-middle">
+                                {% if request.house_photo %}
+                                <button type="button" class="btn btn-sm btn-outline-primary house-photo-btn" data-image-url="{{ url_for('static', filename='uploads/' + request.house_photo) }}" data-image-name="{{ request.house_photo }}" onclick="openHousePhotoModal(this.dataset.imageUrl, this.dataset.imageName)">
+                                    <i class="fas fa-image"></i> ดูรูป
+                                </button> {% else %} - {% endif %}
+                            </td>
+                            <td class="text-center align-middle" title="{{ request.delivery_method or '-' }}">
+                                {% if request.delivery_method %} {% if request.delivery_method == 'pickup' %}
+                                <span class="badge bg-info">มารับเอง</span> {% elif request.delivery_method == 'delivery' %}
+                                <span class="badge bg-warning text-dark">จัดส่งให้</span> {% else %}
+                                <span class="badge bg-secondary">{{ request.delivery_method }}</span> {% endif %} {% else %}
+                                <span class="text-muted">-</span> {% endif %}
+                            </td>
+                            <td class="text-center align-middle" title="{{ request.experience_with_dogs if request.experience_with_dogs else '-' }}">
+                                {% if request.experience_with_dogs %} {% if request.experience_with_dogs == 'no_experience' %}
+                                <span class="badge bg-danger">ไม่มีประสบการณ์</span> {% elif request.experience_with_dogs == 'little_experience' %}
+                                <span class="badge bg-warning text-dark">เล็กน้อย</span> {% elif request.experience_with_dogs == 'moderate_experience' %}
+                                <span class="badge bg-primary">ปานกลาง</span> {% elif request.experience_with_dogs == 'extensive_experience' %}
+                                <span class="badge bg-success">มาก</span> {% elif request.experience_with_dogs == 'professional_experience' %}
+                                <span class="badge bg-dark">มืออาชีพ</span> {% else %}
+                                <span class="badge bg-secondary">{{ request.experience_with_dogs }}</span> {% endif %} {% else %}
+                                <span class="text-muted">-</span> {% endif %}
+                            </td>
+                            <td class="text-center align-middle" title="{% if request.preferred_adoption_date %}{{ request.preferred_adoption_date.strftime('%d/%m/%Y') }}{% else %}-{% endif %}">
+                                {% if request.preferred_adoption_date %} {{ request.preferred_adoption_date.strftime('%d/%m/%Y') }} {% else %}
+                                <span class="text-muted">-</span> {% endif %}
+                            </td>
+                            <td class="text-center align-middle" title="{{ request.dog.name if request.dog and request.dog.name else '-' }}">{{ request.dog.name if request.dog and request.dog.name else '-' }}</td>
+                            <td class="text-center align-middle" title="{{ request.dog.color.name if request.dog and request.dog.color and request.dog.color.name else '-' }}">{{ request.dog.color.name if request.dog and request.dog.color and request.dog.color.name else '-' }}</td>
+                            <td class="text-center align-middle" title="{{ request.dog.age|format_age(request.dog.age_unit or 'ปี') if request.dog and request.dog.age else '-' }}">{{ request.dog.age|format_age(request.dog.age_unit or 'ปี') if request.dog and request.dog.age else '-' }}</td>
+                            <td class="text-center align-middle" title="{{ request.dog.gender if request.dog and request.dog.gender else '-' }}">
+                                {% if request.dog and request.dog.gender %} {% if request.dog.gender == 'male' or request.dog.gender == 'ผู้' %}
+                                <span class="badge bg-male"><i class="fas fa-mars me-1"></i>ผู้</span> {% elif request.dog.gender == 'female' or request.dog.gender == 'เมีย' %}
+                                <span class="badge bg-female"><i class="fas fa-venus me-1"></i>เมีย</span> {% else %}
+                                <span class="badge bg-secondary">{{ request.dog.gender }}</span> {% endif %} {% else %}
+                                <span class="text-muted">-</span> {% endif %}
+                            </td>
+                            <td class="text-center align-middle" title="{{ request.dog.breed.name if request.dog and request.dog.breed and request.dog.breed.name else '-' }}">{{ request.dog.breed.name if request.dog and request.dog.breed and request.dog.breed.name else '-' }}</td>
+                            <td class="text-center align-middle" title="{% if request.application_date %}{{ request.application_date.strftime('%d/%m/%Y %H:%M') }}{% else %}-{% endif %}">{% if request.application_date %}{{ request.application_date.strftime('%d/%m/%Y %H:%M') }}{% else %}-{% endif %}</td>
+                            <td class="text-center align-middle" title="{{ request.reason or '-' }}">{{ request.reason or '-' }}</td>
+                            <td class="text-center align-middle">
+                                {% if request.status %} {% set status_name = request.status.name %} {% if status_name in ['pending', 'รอดำเนินการ', 'รอดำเนินการ-รับเลี้ยง'] %}
+                                <span class="badge bg-warning text-dark">รอดำเนินการ</span> {% elif status_name in ['approved', 'อนุมัติแล้ว', 'อนุมัติแล้ว-รับเลี้ยง'] %}
+                                <span class="badge bg-success">อนุมัติแล้ว</span> {% elif status_name in ['rejected', 'ปฏิเสธแล้ว', 'ปฏิเสธแล้ว-รับเลี้ยง'] %}
+                                <span class="badge bg-danger">ปฏิเสธแล้ว</span> {% elif status_name in ['completed', 'เสร็จสิ้น', 'เสร็จสิ้น-รับเลี้ยง'] %}
+                                <span class="badge bg-info">เสร็จสิ้น</span> {% elif status_name in ['cancelled', 'ยกเลิก', 'ยกเลิก-รับเลี้ยง'] %}
+                                <span class="badge bg-dark">ยกเลิก</span> {% elif status_name in ['in_progress', 'กำลังดำเนินการ'] %}
+                                <span class="badge bg-primary">กำลังดำเนินการ</span> {% else %}
+                                <span class="badge bg-secondary">{{ status_name }}</span> {% endif %} {% else %}
+                                <span class="badge bg-secondary">ไม่ระบุ</span> {% endif %}
+                            </td>
+                            <td class="text-center align-middle approver-name" title="{% if request.approved_by %}{{ request.approved_by.full_name or request.approved_by.username }}{% if request.approved_at %} - {{ request.approved_at.strftime('%d/%m/%Y %H:%M') }}{% endif %}{% else %}-{% endif %}">
+                                {% if request.approved_by %}
+                                <div class="d-flex flex-column align-items-center">
+                                    <span class="badge bg-info mb-1">{{ request.approved_by.full_name or request.approved_by.username }}</span> {% if request.approved_at %}
+                                    <small class="text-muted">{{ request.approved_at.strftime('%d/%m/%Y %H:%M') }}</small> {% endif %}
+                                </div>
+                                {% else %}
+                                <span class="text-muted">-</span> {% endif %}
+                            </td>
+                            <td class="text-center align-middle" title="{{ request.admin_notes or '-' }}">
+                                {% if request.admin_notes %}
+                                <div class="admin-notes-container" style="max-width: 200px;">
+                                    <span class="admin-notes-text" title="{{ request.admin_notes }}">{{ request.admin_notes[:50] }}{% if request.admin_notes|length > 50 %}...{% endif %}</span>
+                                </div>
+                                {% else %}
+                                <span class="text-muted">-</span> {% endif %}
+                            </td>
+                            <td class="text-center align-middle" title="จัดการคำขอรับเลี้ยง">
+                                <div class="d-flex flex-column gap-1 align-items-center">
+                                    <!-- ช่องกรอกข้อมูลรายละเอียดจากเจ้าหน้าที่ -->
+                                    <div class="mb-2">
+                                        <textarea class="form-control form-control-sm admin-notes-input" name="admin_notes" placeholder="รายละเอียดจากเจ้าหน้าที่..." rows="2" style="width: 200px; font-size: 0.8rem;" data-request-id="{{ request.id }}">{{ request.admin_notes or '' }}</textarea>
+                                    </div>
+
+                                    <form method="POST" action="{{ url_for('update_adoption_status', request_id=request.id) }}" style="display: inline;">
+                                        <button type="submit" name="action" value="approve" class="btn btn-sm btn-success" onclick="return confirm('คุณแน่ใจที่จะอนุมัติคำขอนี้?');" title="อนุมัติคำขอ">
+                                            <i class="fas fa-check me-1"></i>อนุมัติ
+                                        </button>
+                                        <button type="submit" name="action" value="reject" class="btn btn-sm btn-danger" onclick="return confirm('คุณแน่ใจที่จะปฏิเสธคำขอนี้?');" title="ปฏิเสธคำขอ">
+                                            <i class="fas fa-times me-1"></i>ไม่อนุมัติ
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('delete_adoption_request', request_id=request.id) }}" style="display: inline;" onsubmit="return confirm('คุณแน่ใจที่จะลบคำขอนี้? การลบจะไม่สามารถกู้คืนได้');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="ลบคำขอ">
+                                            <i class="fas fa-trash me-1"></i>ลบ
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="19" class="text-center text-muted">ยังไม่มีคำขอรับเลี้ยง</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination and pagination.pages > 1 %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if pagination.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('adoption_requests_page', page=pagination.prev_num) }}">
+                            <i class="fas fa-chevron-left"></i> ก่อนหน้า
+                        </a>
+                    </li>
+                    {% endif %} {% for page_num in range(1, pagination.pages + 1) %} {% if page_num == pagination.page %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('adoption_requests_page', page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %} {% endfor %} {% if pagination.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('adoption_requests_page', page=pagination.next_num) }}">
+                            ถัดไป <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+
+            <!-- ข้อมูล pagination -->
+            <div class="text-center text-muted mt-2">
+                แสดง {{ ((pagination.page - 1) * pagination.per_page + 1) }} - {{ pagination.page * pagination.per_page if pagination.page * pagination.per_page
+                < pagination.total else pagination.total }} จากทั้งหมด {{ pagination.total }} รายการ </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <script>
+            // Auto-dismiss flash messages after 2 seconds
+            document.addEventListener('DOMContentLoaded', function() {
+                // Auto-dismiss flash messages
+                const flashMessages = document.querySelectorAll('.alert');
+                flashMessages.forEach(function(message) {
+                    setTimeout(function() {
+                        if (message.parentNode) {
+                            message.parentNode.removeChild(message);
+                        }
+                    }, 2000); // 2 seconds
+                });
+
+                // เพิ่ม event listener สำหรับปุ่มอนุมัติและปฏิเสธ
+                const approveButtons = document.querySelectorAll('button[value="approve"]');
+                const rejectButtons = document.querySelectorAll('button[value="reject"]');
+
+                approveButtons.forEach(function(button) {
+                    button.addEventListener('click', function() {
+                        const row = this.closest('tr');
+                        const approverCell = row.querySelector('.approver-name');
+                        if (approverCell) {
+                            approverCell.innerHTML = `
+                                <div class="d-flex flex-column align-items-center">
+                                    <span class="badge bg-info mb-1">{{ session.get("user_name", "เจ้าหน้าที่") }}</span>
+                                    <small class="text-muted">${new Date().toLocaleDateString('th-TH')}</small>
+                                </div>
+                            `;
+                        }
+                    });
+                });
+
+                rejectButtons.forEach(function(button) {
+                    button.addEventListener('click', function() {
+                        const row = this.closest('tr');
+                        const approverCell = row.querySelector('.approver-name');
+                        if (approverCell) {
+                            approverCell.innerHTML = `
+                                <div class="d-flex flex-column align-items-center">
+                                    <span class="badge bg-info mb-1">{{ session.get("user_name", "เจ้าหน้าที่") }}</span>
+                                    <small class="text-muted">${new Date().toLocaleDateString('th-TH')}</small>
+                                </div>
+                            `;
+                        }
+                    });
+                });
+
+                // เพิ่ม event listener สำหรับ admin notes
+                const adminNotesInputs = document.querySelectorAll('.admin-notes-input');
+                adminNotesInputs.forEach(function(input) {
+                    let timeoutId;
+
+                    input.addEventListener('input', function() {
+                        clearTimeout(timeoutId);
+                        timeoutId = setTimeout(function() {
+                            saveAdminNotes(input);
+                        }, 1000); // บันทึกหลังจากหยุดพิมพ์ 1 วินาที
+                    });
+                });
+            });
+
+            // ฟังก์ชันบันทึก admin notes
+            function saveAdminNotes(input) {
+                const requestId = input.getAttribute('data-request-id');
+                const adminNotes = input.value;
+
+                fetch(`/dashboard/update_admin_notes/${requestId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            admin_notes: adminNotes
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // อัปเดตการแสดงผลในคอลัมน์ admin notes
+                            const row = input.closest('tr');
+                            const adminNotesCell = row.querySelector('td[title*="admin_notes"]');
+                            if (adminNotesCell) {
+                                if (adminNotes.trim()) {
+                                    adminNotesCell.innerHTML = `
+                                    <div class="admin-notes-container" style="max-width: 200px;">
+                                        <span class="admin-notes-text" title="${adminNotes}">${adminNotes.length > 50 ? adminNotes.substring(0, 50) + '...' : adminNotes}</span>
+                                    </div>
+                                `;
+                                } else {
+                                    adminNotesCell.innerHTML = '<span class="text-muted">-</span>';
+                                }
+                            }
+
+                            // แสดงข้อความแจ้งเตือน
+                            showNotification('บันทึกข้อมูลเรียบร้อยแล้ว', 'success');
+                        } else {
+                            showNotification('เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'error');
+                    });
+            }
+
+            // ฟังก์ชันแสดงข้อความแจ้งเตือน
+            function showNotification(message, type) {
+                const notification = document.createElement('div');
+                notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+                notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+                notification.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                `;
+
+                document.body.appendChild(notification);
+
+                // ลบข้อความแจ้งเตือนหลังจาก 3 วินาที
+                setTimeout(function() {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 3000);
+            }
+        </script>
+
+        <!-- House Photo Modal -->
+        <div class="modal fade house-photo-modal" id="housePhotoModal" tabindex="-1" aria-labelledby="housePhotoModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="housePhotoModalLabel">
+                            <i class="fas fa-home me-2"></i>รูปภาพบ้าน
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <img id="housePhotoImage" src="" alt="รูปภาพบ้าน" style="max-width: 100%; max-height: 80vh; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-light me-2" onclick="downloadHousePhoto()">
+                            <i class="fas fa-download me-1"></i>ดาวน์โหลด
+                        </button>
+                        <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i>ปิด
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            let currentHousePhotoSrc = '';
+            let currentHousePhotoFilename = '';
+
+            // ฟังก์ชันเปิด Modal แสดงรูปภาพบ้าน
+            function openHousePhotoModal(imageSrc, filename) {
+                currentHousePhotoSrc = imageSrc;
+                currentHousePhotoFilename = filename;
+
+                const modal = new bootstrap.Modal(document.getElementById('housePhotoModal'));
+                document.getElementById('housePhotoImage').src = imageSrc;
+                modal.show();
+            }
+
+            // ฟังก์ชันดาวน์โหลดรูปภาพบ้าน
+            function downloadHousePhoto() {
+                if (currentHousePhotoSrc) {
+                    const link = document.createElement('a');
+                    link.href = currentHousePhotoSrc;
+                    link.download = currentHousePhotoFilename || 'house_photo.jpg';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+            }
+
+            // ฟังก์ชันซูมรูปภาพด้วยคีย์บอร์ด
+            document.addEventListener('keydown', function(e) {
+                const modal = document.getElementById('housePhotoModal');
+                if (modal.classList.contains('show')) {
+                    const img = document.getElementById('housePhotoImage');
+                    if (e.key === 'Escape') {
+                        bootstrap.Modal.getInstance(modal).hide();
+                    } else if (e.key === '+' || e.key === '=') {
+                        e.preventDefault();
+                        zoomHousePhoto(img, 1.1);
+                    } else if (e.key === '-') {
+                        e.preventDefault();
+                        zoomHousePhoto(img, 0.9);
+                    } else if (e.key === '0') {
+                        e.preventDefault();
+                        resetHousePhotoZoom(img);
+                    }
+                }
+            });
+
+            // ฟังก์ชันซูมรูปภาพบ้าน
+            function zoomHousePhoto(img, factor) {
+                const match = img.style.transform ? img.style.transform.match(/scale\(([^)]+)\)/) : null;
+                const currentScale = match ? parseFloat(match[1]) || 1 : 1;
+                const newScale = Math.max(0.5, Math.min(3, currentScale * factor));
+                img.style.transform = `scale(${newScale})`;
+                img.style.transition = 'transform 0.3s ease';
+            }
+
+            // ฟังก์ชันรีเซ็ตซูมรูปภาพบ้าน
+            function resetHousePhotoZoom(img) {
+                img.style.transform = 'scale(1)';
+                img.style.transition = 'transform 0.3s ease';
+            }
+
+            // ฟังก์ชันซูมด้วยเมาส์
+            document.getElementById('housePhotoImage').addEventListener('wheel', function(e) {
+                e.preventDefault();
+                const factor = e.deltaY > 0 ? 0.9 : 1.1;
+                zoomHousePhoto(this, factor);
+            });
+        </script>
+</body>
+
+</html>

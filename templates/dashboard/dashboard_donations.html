@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>จัดการการบริจาค | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/common-ui.css') }}" rel="stylesheet">
+    <style>
+        /* Page-specific styles only */
+        
+        body {
+            background-color: var(--bg-primary);
+            font-family: "Kanit", sans-serif;
+        }
+        /* Extra small button styles */
+        
+        .btn-xs {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            line-height: 1.2;
+            border-radius: 0.25rem;
+            white-space: nowrap;
+        }
+        
+        .btn-xs i {
+            font-size: 0.6rem;
+        }
+        /* Management buttons specific styles */
+        
+        .btn-xs.approve-btn,
+        .btn-xs.reject-btn {
+            font-size: 0.65rem;
+            padding: 0.2rem 0.4rem;
+            height: 28px;
+            width: 100%;
+        }
+        
+        .btn-xs.btn-secondary {
+            height: 28px;
+            padding: 0.2rem 0.4rem;
+            width: 100%;
+        }
+        /* Ensure buttons stay in single row */
+        
+        .d-flex.flex-nowrap {
+            overflow: visible;
+        }
+        
+        .d-flex.flex-column {
+            align-items: stretch;
+        }
+        /* Fix scrollbar hiding buttons */
+        
+        .table-responsive {
+            overflow-x: visible;
+        }
+        
+        .donations-table {
+            width: 100%;
+            table-layout: auto;
+        }
+        
+        .btn-xs {
+            flex-shrink: 0;
+        }
+        /* Management column width and height */
+        
+        .donations-table th:last-child,
+        .donations-table td:last-child {
+            width: 220px;
+            min-width: 220px;
+            max-width: 220px;
+            height: auto;
+            vertical-align: middle;
+            padding: 8px;
+        }
+        
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background-color: var(--sidebar-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 15px 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: #154a96;
+            color: #ffc107;
+        }
+        
+        .content {
+            margin-left: 240px;
+            padding: 30px;
+        }
+        
+        .top-bar {
+            background-color: var(--sidebar-color);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 0px !important;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            width: calc(100vw - 240px);
+            margin-left: -30px;
+            margin-right: -30px;
+            margin-top: -30px;
+            padding-left: 60px;
+            padding-right: 60px;
+        }
+        
+        .donations-table {
+            table-layout: fixed;
+            width: 100%;
+            min-width: 1500px;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #dee2e6;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: var(--main-color);
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: var(--main-color-dark);
+        }
+        
+        .donations-table th {
+            background: var(--main-color);
+            color: var(--white);
+            border: 2px solid var(--sidebar-color);
+            font-weight: 600;
+            padding: 12px 8px;
+            text-align: center;
+            border-radius: 0px !important;
+            white-space: nowrap;
+            min-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.85rem;
+            line-height: 1.2;
+        }
+        
+        .donations-table td {
+            vertical-align: middle;
+            padding: 12px 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border: 2px solid #dee2e6;
+            font-size: 0.9rem;
+            text-align: center;
+            line-height: 1.2;
+            max-width: 200px;
+        }
+        
+        .donations-table tr:hover {
+            background-color: rgba(5, 44, 101, 0.05);
+        }
+        
+        .donations-table tbody tr {
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .donations-table tbody tr:last-child {
+            border-bottom: none;
+        }
+        /* กำหนดความกว้างของแต่ละคอลัมน์ */
+        
+        .donations-table th:nth-child(1),
+        .donations-table td:nth-child(1) {
+            width: 5%;
+            min-width: 60px;
+        }
+        
+        .donations-table th:nth-child(2),
+        .donations-table td:nth-child(2) {
+            width: 18%;
+            min-width: 150px;
+        }
+        
+        .donations-table th:nth-child(3),
+        .donations-table td:nth-child(3) {
+            width: 15%;
+            min-width: 120px;
+        }
+        
+        .donations-table th:nth-child(4),
+        .donations-table td:nth-child(4) {
+            width: 12%;
+            min-width: 100px;
+        }
+        
+        .donations-table th:nth-child(5),
+        .donations-table td:nth-child(5) {
+            width: 10%;
+            min-width: 90px;
+        }
+        
+        .donations-table th:nth-child(6),
+        .donations-table td:nth-child(6) {
+            width: 12%;
+            min-width: 120px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .donations-table th:nth-child(7),
+        .donations-table td:nth-child(7) {
+            width: 8%;
+            min-width: 80px;
+        }
+        
+        .donations-table th:nth-child(8),
+        .donations-table td:nth-child(8) {
+            width: 8%;
+            min-width: 80px;
+        }
+        
+        .donations-table th:nth-child(9),
+        .donations-table td:nth-child(9) {
+            width: 8%;
+            min-width: 80px;
+        }
+        
+        .donations-table th:nth-child(10),
+        .donations-table td:nth-child(10) {
+            width: 15%;
+            min-width: 150px;
+        }
+        
+        .donations-table th:nth-child(11),
+        .donations-table td:nth-child(11) {
+            width: 8%;
+            min-width: 100px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column">
+        <div class="p-3 fs-4 border-bottom"><i class="fas fa-dog me-2"></i>เจ้าหน้าที่</div>
+        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-chart-line me-2"></i>Dashboard</a>
+        <a href="{{ url_for('manage_dogs') }}" class="{% if request.endpoint == 'manage_dogs' %}active{% endif %}"><i class="fas fa-dog me-2"></i>จัดการหมา</a>
+        <a href="{{ url_for('adopted_dogs') }}" class="{% if request.endpoint == 'adopted_dogs' %}active{% endif %}"><i class="fas fa-heart me-2"></i>หมาที่รับเลี้ยงแล้ว</a>
+        <a href="{{ url_for('add_dog') }}" class="{% if request.endpoint == 'add_dog' %}active{% endif %}"><i class="fas fa-plus-circle me-2"></i>เพิ่มหมาใหม่</a>
+        <a href="{{ url_for('adoption_requests_page') }}" class="{% if request.endpoint == 'adoption_requests_page' %}active{% endif %}"><i class="fas fa-hand-holding-heart me-2"></i>คำขอรับเลี้ยง</a>
+        <a href="{{ url_for('manage_donations') }}" class="{% if request.endpoint == 'manage_donations' %}active{% endif %}"><i class="fas fa-coins me-2"></i>บริจาคที่รออนุมัติ</a>
+        <a href="{{ url_for('dog_found_reports') }}" class="{% if request.endpoint == 'dog_found_reports' %}active{% endif %}"><i class="fas fa-map-marker-alt me-2"></i>รายงานหมาพบ</a>
+        <a href="{{ url_for('manage_user_permissions') }}" class="{% if request.endpoint == 'manage_user_permissions' %}active{% endif %}"><i class="fas fa-user-shield me-2"></i>สิทธิ์ผู้ใช้</a>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Top Bar -->
+        <div class="top-bar d-flex justify-content-between align-items-center mb-4">
+            <div class="fs-5"><i class="fas fa-coins me-2"></i>บริจาคที่รออนุมัติ</div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm" style="min-width: 120px;">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </a>
+            </div>
+        </div>
+
+        <!-- Success Message -->
+        {% if request.args.get('approved') == 'true' %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong>อนุมัติแล้ว!</strong> การบริจาคได้รับการอนุมัติเรียบร้อยแล้ว
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %} {% if request.args.get('rejected') == 'true' %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-times-circle me-2"></i>
+            <strong>ปฏิเสธแล้ว!</strong> การบริจาคได้รับการปฏิเสธเรียบร้อยแล้ว
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %} {% if request.args.get('deleted') == 'true' %}
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-trash me-2"></i>
+            <strong>ลบการบริจาคแล้ว!</strong> การบริจาคถูกลบออกจากระบบเรียบร้อยแล้ว
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %}
+
+        <!-- Main Content -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-filter"></i> ฟิลเตอร์และค้นหา
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <label for="statusFilter" class="form-label">กรองตามสถานะ</label>
+                    <select class="form-control" id="statusFilter" onchange="filterDonations()">
+                        <option value="">ทั้งหมด</option>
+                        <option value="รอดำเนินการ">รอดำเนินการ</option>
+                        <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
+                        <option value="ปฏิเสธแล้ว">ปฏิเสธแล้ว</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="methodFilter" class="form-label">กรองตามวิธีการบริจาค</label>
+                    <select class="form-control" id="methodFilter" onchange="filterDonations()">
+                        <option value="">ทั้งหมด</option>
+                        <option value="เงินสด">เงินสด</option>
+                        <option value="โอนเงิน">โอนเงิน</option>
+                        <option value="อาหาร">อาหาร</option>
+                        <option value="อุปกรณ์">อุปกรณ์</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="searchInput" class="form-label">ค้นหาตามชื่อผู้บริจาค</label>
+                    <input type="text" class="form-control" id="searchInput" placeholder="พิมพ์ชื่อผู้บริจาค..." onkeyup="filterDonations()">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button class="btn-custom w-100" onclick="clearFilters()">
+                        <i class="fas fa-refresh me-2"></i>ล้างฟิลเตอร์
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Donations Table -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-list"></i> รายการการบริจาค
+            </div>
+
+            <div class="shadow-box">
+                <div class="table-responsive">
+                    <table class="table donations-table">
+                        <thead>
+                            <tr>
+                                <th>ลำดับ</th>
+                                <th>ชื่อผู้บริจาค</th>
+                                <th>จำนวนเงิน/สิ่งของ</th>
+                                <th>วิธีการส่งมอบ</th>
+                                <th>วันที่บริจาค</th>
+                                <th>สถานะ</th>
+                                <th>วันที่อนุมัติ</th>
+                                <th>ผู้อนุมัติ</th>
+                                <th>หมายเหตุจากเจ้าหน้าที่</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="donationsTableBody">
+                            {% for donation in donations %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ donation.donor_name }}</td>
+                                <td>
+                                    {% if donation.amount %} {{ "{:,.0f}".format(donation.amount) }} บาท {% else %} {{ donation.item_description or 'ไม่ระบุ' }} {% endif %}
+                                </td>
+                                <td>{{ donation.delivery_method or 'ไม่ระบุ' }}</td>
+                                <td>{{ donation.donation_date.strftime('%d/%m/%Y') if donation.donation_date else 'ไม่ระบุ' }}</td>
+                                <td>
+                                    {% if donation.status %} {% set status_name = donation.status.name %} {% if status_name in ['donation_pending', 'pending', 'รอดำเนินการ'] %}
+                                    <span class="badge-custom badge-warning">รอดำเนินการ</span> {% elif status_name in ['donation_approved', 'approved', 'อนุมัติแล้ว', 'อนุมัติแล้ว-บริจาค'] %}
+                                    <span class="badge-custom badge-success">อนุมัติแล้ว</span> {% elif status_name in ['donation_rejected', 'rejected', 'ปฏิเสธแล้ว', 'ปฏิเสธแล้ว-บริจาค'] %}
+                                    <span class="badge-custom badge-danger">ปฏิเสธแล้ว</span> {% elif status_name in ['completed', 'เสร็จสิ้น'] %}
+                                    <span class="badge-custom badge-info">เสร็จสิ้น</span> {% elif status_name in ['cancelled', 'ยกเลิก'] %}
+                                    <span class="badge-custom badge-dark">ยกเลิก</span> {% elif status_name in ['in_progress', 'กำลังดำเนินการ'] %}
+                                    <span class="badge-custom badge-primary">กำลังดำเนินการ</span> {% else %}
+                                    <span class="badge-custom badge-warning">รอดำเนินการ</span> {% endif %} {% else %}
+                                    <span class="badge-custom badge-warning">รอดำเนินการ</span> {% endif %}
+                                </td>
+                                <td>
+                                    {% if donation.status and donation.status.name in ['อนุมัติแล้ว', 'อนุมัติแล้ว-บริจาค', 'ปฏิเสธแล้ว'] and donation.approved_at %} {{ donation.approved_at.strftime('%d/%m/%Y') }} {% else %}
+                                    <span class="text-muted">-</span> {% endif %}
+                                </td>
+                                <td class="approver-name">
+                                    {% if donation.approved_by %} {{ donation.approved_by.full_name }} {% else %}
+                                    <span class="text-muted">-</span> {% endif %}
+                                </td>
+                                <td class="text-center align-middle" title="{{ donation.admin_notes or '-' }}">
+                                    {% if donation.admin_notes %}
+                                    <div class="admin-notes-container" style="max-width: 200px;">
+                                        <span class="admin-notes-text" title="{{ donation.admin_notes }}">{{ donation.admin_notes[:50] }}{% if donation.admin_notes|length > 50 %}...{% endif %}</span>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted">-</span> {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-column gap-1">
+                                        <!-- ช่องกรอกข้อมูลรายละเอียดจากเจ้าหน้าที่ -->
+                                        <div class="mb-2">
+                                            <textarea class="form-control form-control-sm admin-notes-input" name="admin_notes" placeholder="รายละเอียดจากเจ้าหน้าที่..." rows="2" style="width: 200px; font-size: 0.8rem;" data-donation-id="{{ donation.id }}">{{ donation.admin_notes or '' }}</textarea>
+                                        </div>
+                                        <a href="{{ url_for('donation_details', donation_id=donation.id) }}" class="btn btn-xs btn-secondary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        {% if donation.status and donation.status.name in ['donation_pending', 'pending', 'รอดำเนินการ'] %}
+                                        <button class="btn btn-xs btn-success approve-btn" data-donation-id="{{ donation.id }}">
+                                            <i class="fas fa-check me-1"></i>อนุมัติ
+                                        </button>
+                                        <button class="btn btn-xs btn-danger reject-btn" data-donation-id="{{ donation.id }}">
+                                            <i class="fas fa-times me-1"></i>ปฏิเสธ
+                                        </button> {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if not donations %}
+                <div class="text-center py-5">
+                    <i class="fas fa-gift fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">ไม่มีข้อมูลการบริจาค</h5>
+                    <p class="text-muted">ยังไม่มีข้อมูลการบริจาคในระบบ</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card-box text-center">
+                    <i class="fas fa-gift fa-2x text-main mb-3"></i>
+                    <h4 class="text-main" id="totalDonations">{{ donations|length }}</h4>
+                    <p class="mb-0">การบริจาคทั้งหมด</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-box text-center">
+                    <i class="fas fa-clock fa-2x text-warning mb-3"></i>
+                    <h4 class="text-warning" id="pendingDonations">{{ donations|selectattr('status.name', 'in', ['donation_pending', 'pending', 'รอดำเนินการ'])|list|length }}</h4>
+                    <p class="mb-0">รอดำเนินการ</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-box text-center">
+                    <i class="fas fa-check-circle fa-2x text-success mb-3"></i>
+                    <h4 class="text-success" id="approvedDonations">{{ donations|selectattr('status.name', 'in', ['donation_approved', 'approved', 'อนุมัติแล้ว', 'อนุมัติแล้ว-บริจาค'])|list|length }}</h4>
+                    <p class="mb-0">อนุมัติแล้ว</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-box text-center">
+                    <i class="fas fa-times-circle fa-2x text-danger mb-3"></i>
+                    <h4 class="text-danger" id="rejectedDonations">{{ donations|selectattr('status.name', 'in', ['donation_rejected', 'rejected', 'ปฏิเสธแล้ว', 'ปฏิเสธแล้ว-บริจาค'])|list|length }}</h4>
+                    <p class="mb-0">ปฏิเสธแล้ว</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function filterDonations() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const methodFilter = document.getElementById('methodFilter').value;
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+
+            const rows = document.querySelectorAll('#donationsTableBody tr');
+
+            rows.forEach(row => {
+                const status = row.cells[5].textContent.trim();
+                const method = row.cells[3].textContent.trim();
+                const donorName = row.cells[1].textContent.toLowerCase();
+
+                const statusMatch = !statusFilter || status === statusFilter;
+                const methodMatch = !methodFilter || method === methodFilter;
+                const searchMatch = !searchInput || donorName.includes(searchInput);
+
+                if (statusMatch && methodMatch && searchMatch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // อัปเดตสถิติหลังจากกรอง
+            updateStatistics();
+        }
+
+        function clearFilters() {
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('methodFilter').value = '';
+            document.getElementById('searchInput').value = '';
+            filterDonations();
+        }
+
+        // Event listeners for approve and reject buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            // Approve button event listeners
+            document.querySelectorAll('.approve-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const donationId = this.getAttribute('data-donation-id');
+                    approveDonation(donationId);
+                });
+            });
+
+            // Reject button event listeners
+            document.querySelectorAll('.reject-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const donationId = this.getAttribute('data-donation-id');
+                    rejectDonation(donationId);
+                });
+            });
+        });
+
+        function approveDonation(donationId) {
+            if (confirm('คุณต้องการอนุมัติการบริจาคนี้หรือไม่?')) {
+                const formData = new FormData();
+                formData.append('status', 'อนุมัติแล้ว');
+                formData.append('admin_notes', 'อนุมัติโดยเจ้าหน้าที่');
+
+                fetch(`/dashboard/update_donation_status/${donationId}`, {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // อัปเดตชื่อผู้อนุมัติ
+                            updateApproverName(donationId, '{{ session.get("username", "เจ้าหน้าที่") }}');
+                            // อัปเดตสถานะ
+                            updateDonationStatus(donationId, 'อนุมัติแล้ว');
+                            alert('อนุมัติการบริจาคเรียบร้อยแล้ว');
+                        } else {
+                            alert('เกิดข้อผิดพลาด: ' + data.error);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการอนุมัติ');
+                    });
+            }
+        }
+
+        function rejectDonation(donationId) {
+            const reason = prompt('กรุณาระบุเหตุผลในการปฏิเสธ:');
+            if (reason) {
+                const formData = new FormData();
+                formData.append('status', 'ปฏิเสธแล้ว');
+                formData.append('admin_notes', reason);
+
+                fetch(`/dashboard/update_donation_status/${donationId}`, {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // อัปเดตชื่อผู้อนุมัติ
+                            updateApproverName(donationId, '{{ session.get("username", "เจ้าหน้าที่") }}');
+                            // อัปเดตสถานะ
+                            updateDonationStatus(donationId, 'ปฏิเสธแล้ว');
+                            alert('ปฏิเสธการบริจาคเรียบร้อยแล้ว');
+                        } else {
+                            alert('เกิดข้อผิดพลาด: ' + data.error);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการปฏิเสธ');
+                    });
+            }
+        }
+
+        // ฟังก์ชันอัปเดตชื่อผู้อนุมัติ
+        function updateApproverName(donationId, approverName) {
+            const rows = document.querySelectorAll('#donationsTableBody tr');
+            rows.forEach(row => {
+                const approveBtn = row.querySelector(`button[data-donation-id="${donationId}"]`);
+                if (approveBtn) {
+                    const approverCell = row.querySelector('.approver-name');
+                    if (approverCell) {
+                        approverCell.textContent = approverName;
+                    }
+                }
+            });
+        }
+
+        // ฟังก์ชันอัปเดตสถานะ
+        function updateDonationStatus(donationId, newStatus) {
+            const rows = document.querySelectorAll('#donationsTableBody tr');
+            rows.forEach(row => {
+                const approveBtn = row.querySelector(`button[data-donation-id="${donationId}"]`);
+                if (approveBtn) {
+                    const statusCell = row.cells[5]; // คอลัมน์สถานะ
+                    if (statusCell) {
+                        let badgeClass = 'badge-info';
+                        if (newStatus === 'อนุมัติแล้ว') {
+                            badgeClass = 'badge-success';
+                        } else if (newStatus === 'ปฏิเสธแล้ว') {
+                            badgeClass = 'badge-danger';
+                        } else if (newStatus === 'รอดำเนินการ') {
+                            badgeClass = 'badge-warning';
+                        }
+                        statusCell.innerHTML = `<span class="badge-custom ${badgeClass}">${newStatus}</span>`;
+                    }
+
+                    // อัปเดตวันที่อนุมัติ
+                    const approvalDateCell = row.cells[6]; // คอลัมน์วันที่อนุมัติ
+                    if (approvalDateCell && (newStatus === 'อนุมัติแล้ว' || newStatus === 'ปฏิเสธแล้ว')) {
+                        const today = new Date();
+                        const day = String(today.getDate()).padStart(2, '0');
+                        const month = String(today.getMonth() + 1).padStart(2, '0');
+                        const year = today.getFullYear();
+                        const formattedDate = `${day}/${month}/${year}`;
+                        approvalDateCell.textContent = formattedDate;
+                    }
+
+                    // ซ่อนปุ่มอนุมัติและปฏิเสธ
+                    const approveBtn = row.querySelector('.approve-btn');
+                    const rejectBtn = row.querySelector('.reject-btn');
+                    if (approveBtn) approveBtn.style.display = 'none';
+                    if (rejectBtn) rejectBtn.style.display = 'none';
+                }
+            });
+
+            // อัปเดตสถิติ
+            updateStatistics();
+        }
+
+        // ฟังก์ชันอัปเดตสถิติ
+        function updateStatistics() {
+            const rows = document.querySelectorAll('#donationsTableBody tr');
+            let pendingCount = 0;
+            let approvedCount = 0;
+            let rejectedCount = 0;
+            let totalCount = 0;
+
+            rows.forEach(row => {
+                if (row.style.display !== 'none') {
+                    totalCount++;
+                    const statusText = row.cells[5].textContent.trim();
+
+                    if (statusText === 'รอดำเนินการ') {
+                        pendingCount++;
+                    } else if (statusText === 'อนุมัติแล้ว') {
+                        approvedCount++;
+                    } else if (statusText === 'ปฏิเสธแล้ว') {
+                        rejectedCount++;
+                    }
+                }
+            });
+
+            // อัปเดตตัวเลขในสถิติ
+            document.getElementById('totalDonations').textContent = totalCount;
+            document.getElementById('pendingDonations').textContent = pendingCount;
+            document.getElementById('approvedDonations').textContent = approvedCount;
+            document.getElementById('rejectedDonations').textContent = rejectedCount;
+        }
+
+        // ฟังก์ชันบันทึก admin notes
+        function saveAdminNotes(input) {
+            const donationId = input.getAttribute('data-donation-id');
+            const adminNotes = input.value;
+
+            fetch(`/dashboard/update_donation_admin_notes/${donationId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        admin_notes: adminNotes
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // อัปเดตการแสดงผลในคอลัมน์ admin notes
+                        const row = input.closest('tr');
+                        const adminNotesCell = row.querySelector('td[title*="admin_notes"]');
+                        if (adminNotesCell) {
+                            if (adminNotes.trim()) {
+                                adminNotesCell.innerHTML = `
+                                <div class="admin-notes-container" style="max-width: 200px;">
+                                    <span class="admin-notes-text" title="${adminNotes}">${adminNotes.length > 50 ? adminNotes.substring(0, 50) + '...' : adminNotes}</span>
+                                </div>
+                            `;
+                            } else {
+                                adminNotesCell.innerHTML = '<span class="text-muted">-</span>';
+                            }
+                        }
+
+                        // แสดงข้อความแจ้งเตือน
+                        showNotification('บันทึกข้อมูลเรียบร้อยแล้ว', 'success');
+                    } else {
+                        showNotification('เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showNotification('เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'error');
+                });
+        }
+
+        // ฟังก์ชันแสดงข้อความแจ้งเตือน
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+
+            document.body.appendChild(notification);
+
+            // ลบข้อความแจ้งเตือนหลังจาก 3 วินาที
+            setTimeout(function() {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 3000);
+        }
+
+        // เพิ่ม event listener สำหรับ admin notes
+        document.addEventListener('DOMContentLoaded', function() {
+            const adminNotesInputs = document.querySelectorAll('.admin-notes-input');
+            adminNotesInputs.forEach(function(input) {
+                let timeoutId;
+
+                input.addEventListener('input', function() {
+                    clearTimeout(timeoutId);
+                    timeoutId = setTimeout(function() {
+                        saveAdminNotes(input);
+                    }, 1000); // บันทึกหลังจากหยุดพิมพ์ 1 วินาที
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

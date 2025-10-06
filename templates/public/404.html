@@ -1,0 +1,44 @@
+{% extends "public/layout.html" %} {% block title %}ไม่พบหน้าที่ต้องการ | ระบบดูแลหมาจร{% endblock %} {% block content %}
+<div class="container-fluid py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="error-page">
+                <h1 class="display-1 text-primary">404</h1>
+                <h2 class="mb-4">ไม่พบหน้าที่ต้องการ</h2>
+                <p class="lead mb-4">ขออภัย หน้าที่คุณกำลังมองหาไม่มีอยู่ในระบบ</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('home') }}" class="btn btn-primary">
+                        <i class="fas fa-home me-2"></i>กลับหน้าแรก
+                    </a>
+                    <a href="{{ url_for('dogs_list') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-dog me-2"></i>ดูหมาจร
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .error-page {
+        padding: 3rem 0;
+    }
+    
+    .error-page h1 {
+        font-size: 8rem;
+        font-weight: 900;
+        color: #03418a;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .error-page h2 {
+        color: #6c757d;
+        font-weight: 600;
+    }
+    
+    .error-page .lead {
+        color: #6c757d;
+        font-size: 1.2rem;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>จัดการหมา | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/common-ui.css') }}" rel="stylesheet">
+    <style>
+        /* Page-specific styles only */
+        
+        body {
+            background-color: var(--bg-primary);
+            font-family: "Kanit", sans-serif;
+        }
+        
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background-color: var(--sidebar-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 15px 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: #154a96;
+            color: #ffc107;
+        }
+        
+        .content {
+            margin-left: 240px;
+            padding: 30px;
+        }
+        
+        .top-bar {
+            background-color: var(--sidebar-color);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 0px !important;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            width: calc(100vw - 240px);
+            margin-left: -30px;
+            margin-right: -30px;
+            margin-top: -30px;
+            padding-left: 60px;
+            padding-right: 60px;
+        }
+        
+        .dogs-table {
+            table-layout: fixed;
+            width: 100%;
+            min-width: 1400px;
+        }
+        
+        .dogs-table th {
+            background: var(--main-color);
+            color: var(--white);
+            border: 2px solid var(--sidebar-color);
+            font-weight: 600;
+            padding: 12px 8px;
+            text-align: center;
+            border-radius: 0px !important;
+            white-space: normal;
+            word-wrap: break-word;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.85rem;
+        }
+        
+        .dogs-table td {
+            vertical-align: middle;
+            padding: 12px 8px;
+            white-space: normal;
+            word-wrap: break-word;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border: 2px solid #dee2e6;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .dogs-table tr:hover {
+            background-color: rgba(5, 44, 101, 0.05);
+        }
+        
+        .dogs-table tbody tr {
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .dogs-table tbody tr:last-child {
+            border-bottom: none;
+        }
+        /* กำหนดความกว้างของแต่ละคอลัมน์ */
+        
+        .dogs-table th:nth-child(1),
+        .dogs-table td:nth-child(1) {
+            width: 8%;
+            min-width: 80px;
+        }
+        
+        .dogs-table th:nth-child(2),
+        .dogs-table td:nth-child(2) {
+            width: 12%;
+            min-width: 100px;
+        }
+        
+        .dogs-table th:nth-child(3),
+        .dogs-table td:nth-child(3) {
+            width: 15%;
+            min-width: 120px;
+        }
+        
+        .dogs-table th:nth-child(4),
+        .dogs-table td:nth-child(4) {
+            width: 12%;
+            min-width: 100px;
+        }
+        
+        .dogs-table th:nth-child(5),
+        .dogs-table td:nth-child(5) {
+            width: 12%;
+            min-width: 100px;
+        }
+        
+        .dogs-table th:nth-child(6),
+        .dogs-table td:nth-child(6) {
+            width: 10%;
+            min-width: 80px;
+        }
+        
+        .dogs-table th:nth-child(7),
+        .dogs-table td:nth-child(7) {
+            width: 10%;
+            min-width: 80px;
+        }
+        
+        .dogs-table th:nth-child(8),
+        .dogs-table td:nth-child(8) {
+            width: 10%;
+            min-width: 80px;
+        }
+        
+        .dogs-table th:nth-child(9),
+        .dogs-table td:nth-child(9) {
+            width: 10%;
+            min-width: 80px;
+        }
+        
+        .dogs-table th:nth-child(10),
+        .dogs-table td:nth-child(10) {
+            width: 22%;
+            min-width: 220px;
+        }
+        /* จัดการปุ่มในคอลัมน์สุดท้าย */
+        
+        .dogs-table td:last-child {
+            white-space: normal;
+            text-align: center;
+        }
+        
+        .dogs-table td:last-child .btn {
+            margin: 1px;
+            min-width: 70px;
+            font-size: 0.65rem !important;
+            padding: 0.15rem 0.3rem !important;
+        }
+        
+        .dogs-table td:last-child .d-flex {
+            flex-wrap: nowrap;
+            gap: 2px !important;
+            justify-content: center;
+        }
+        
+        .dogs-table td:last-child {
+            white-space: normal;
+            text-align: center;
+            padding: 8px 4px !important;
+        }
+        
+        .btn-info {
+            background-color: var(--primary-blue-light);
+            border: none;
+            color: var(--sidebar-color);
+        }
+        
+        .btn-info:hover {
+            background-color: var(--bg-secondary);
+        }
+        
+        .btn-warning {
+            background-color: var(--secondary-orange);
+            color: #212529;
+            border: none;
+        }
+        
+        .btn-warning:hover {
+            background-color: var(--secondary-orange-dark);
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            border: none;
+        }
+        
+        .btn-danger:hover {
+            background-color: #bb2d3b;
+        }
+        
+        .card-title {
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+        /* Override Bootstrap border-radius */
+        
+        .card,
+        .card-header,
+        .card-body {
+            border-radius: 0px !important;
+        }
+        
+        .btn {
+            border-radius: 0px !important;
+        }
+        
+        .alert {
+            border-radius: 0px !important;
+        }
+        
+        .shadow-sm {
+            border-radius: 0px !important;
+        }
+        /* Override any other Bootstrap elements */
+        
+        .container,
+        .row,
+        .col-md-3,
+        .col-md-6,
+        .col-12 {
+            border-radius: 0px !important;
+        }
+        /* Table responsive with horizontal scroll */
+        
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #dee2e6;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: var(--main-color);
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: var(--main-color-dark);
+        }
+        /* Table cell styling */
+        
+        .dogs-table th {
+            white-space: nowrap;
+            min-width: 120px;
+        }
+        
+        .dogs-table td {
+            white-space: nowrap;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        /* Search Section Styles */
+        
+        .search-card {
+            background-color: var(--light-gray) !important;
+            border: 2px solid #e9ecef !important;
+            border-radius: 0px !important;
+            min-height: 100px;
+        }
+        
+        .search-card .card-body {
+            background-color: var(--light-gray) !important;
+            padding: 20px 25px !important;
+        }
+        
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-blue) !important;
+            box-shadow: 0 0 0 0.2rem rgba(3, 65, 138, 0.25) !important;
+        }
+        /* ปรับขนาดช่องค้นหาให้เท่ากัน */
+        
+        .search-form .form-select,
+        .search-form .form-control {
+            width: 100% !important;
+            height: 38px !important;
+            font-size: 0.9rem !important;
+        }
+        /* ปรับความห่างของช่องให้พอดี */
+        
+        .search-form .form-label {
+            margin-bottom: 0.2rem !important;
+            font-size: 0.85rem !important;
+        }
+        
+        .search-form .col-md-2 {
+            padding: 0.5rem !important;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-blue) !important;
+            border-color: var(--primary-blue) !important;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--sidebar-color) !important;
+            border-color: var(--sidebar-color) !important;
+        }
+        
+        .search-badge {
+            font-size: 0.8rem;
+            margin: 0 2px;
+        }
+        /* ปรับขนาดปุ่มค้นหา */
+        
+        .search-form .btn {
+            font-size: 0.8rem !important;
+            padding: 0.25rem 0.5rem !important;
+        }
+        
+        .search-form .btn-sm {
+            font-size: 0.75rem !important;
+            padding: 0.2rem 0.4rem !important;
+        }
+        /* Responsive form layout */
+        
+        @media (max-width: 768px) {
+            .row.g-2 .col-md-1,
+            .row.g-2 .col-md-2 {
+                margin-bottom: 0.5rem;
+            }
+        }
+        /* Compact form styling */
+        
+        .form-label {
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .form-control,
+        .form-select {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.85rem;
+        }
+        
+        .btn {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.85rem;
+        }
+        /* Center the search form */
+        
+        .search-form-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 1rem 0;
+        }
+        
+        .search-form-container .row {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            justify-content: center;
+        }
+        
+        .search-form-container .col-md-1,
+        .search-form-container .col-md-2 {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        /* Gender badge styling */
+        
+        .badge.bg-pink {
+            background-color: #e91e63 !important;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column">
+        <div class="p-3 fs-4 border-bottom"><i class="fas fa-dog me-2"></i>เจ้าหน้าที่</div>
+        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-chart-line me-2"></i>Dashboard</a>
+        <a href="{{ url_for('manage_dogs') }}" class="{% if request.endpoint == 'manage_dogs' %}active{% endif %}"><i class="fas fa-dog me-2"></i>จัดการหมา</a>
+        <a href="{{ url_for('adopted_dogs') }}" class="{% if request.endpoint == 'adopted_dogs' %}active{% endif %}"><i class="fas fa-heart me-2"></i>หมาที่รับเลี้ยงแล้ว</a>
+        <a href="{{ url_for('add_dog') }}" class="{% if request.endpoint == 'add_dog' %}active{% endif %}"><i class="fas fa-plus-circle me-2"></i>เพิ่มหมาใหม่</a>
+        <a href="{{ url_for('adoption_requests_page') }}" class="{% if request.endpoint == 'adoption_requests_page' %}active{% endif %}"><i class="fas fa-hand-holding-heart me-2"></i>คำขอรับเลี้ยง</a>
+        <a href="{{ url_for('manage_donations') }}" class="{% if request.endpoint == 'manage_donations' %}active{% endif %}"><i class="fas fa-coins me-2"></i>บริจาคที่รออนุมัติ</a>
+        <a href="{{ url_for('dog_found_reports') }}" class="{% if request.endpoint == 'dog_found_reports' %}active{% endif %}"><i class="fas fa-map-marker-alt me-2"></i>รายงานหมาพบ</a>
+        <a href="{{ url_for('manage_user_permissions') }}" class="{% if request.endpoint == 'manage_user_permissions' %}active{% endif %}"><i class="fas fa-user-shield me-2"></i>สิทธิ์ผู้ใช้</a>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Top Bar -->
+        <div class="top-bar d-flex justify-content-between align-items-center mb-4">
+            <div class="fs-5"><i class="fas fa-dog me-2"></i>จัดการหมา</div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm" style="min-width: 120px;">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </a>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %}
+        <div class="position-fixed" style="top: 30%; left: 50%; transform: translate(-50%, -50%); z-index: 9999; min-width: 300px;">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category=='error' else category }} alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert" style="font-size:1.1rem; border-radius: 0px !important;">
+                {% if category == 'success' %}
+                <i class="fas fa-check-circle me-2 text-success"></i> {% elif category == 'error' %}
+                <i class="fas fa-times-circle me-2 text-danger"></i> {% elif category == 'warning' %}
+                <i class="fas fa-exclamation-triangle me-2 text-warning"></i> {% else %}
+                <i class="fas fa-info-circle me-2 text-info"></i> {% endif %}
+                <div>{{ message }}</div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+
+        <!-- Main Content -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-filter"></i> ฟิลเตอร์และค้นหา
+            </div>
+            <div class="search-form-container">
+                <form method="GET" action="{{ url_for('manage_dogs') }}" class="row g-2">
+                    <div class="col-md-2">
+                        <label for="search_name" class="form-label">ชื่อสุนัข</label>
+                        <input type="text" class="form-control" id="search_name" name="search_name" value="{{ request.args.get('search_name', '') }}" placeholder="ชื่อสุนัข">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="search_status" class="form-label">สถานะ</label>
+                        <select class="form-select" id="search_status" name="search_status">
+                        <option value="">ทุกสถานะ</option>
+                        <option value="รอรับเลี้ยง" {{ 'selected' if request.args.get('search_status') == 'รอรับเลี้ยง' }}>รอรับเลี้ยง</option>
+                        <option value="รับเลี้ยงแล้ว" {{ 'selected' if request.args.get('search_status') == 'รับเลี้ยงแล้ว' }}>รับเลี้ยงแล้ว</option>
+                        <option value="กำลังรักษา" {{ 'selected' if request.args.get('search_status') == 'กำลังรักษา' }}>กำลังรักษา</option>
+                        <option value="ไม่พร้อมรับเลี้ยง" {{ 'selected' if request.args.get('search_status') == 'ไม่พร้อมรับเลี้ยง' }}>ไม่พร้อมรับเลี้ยง</option>
+                    </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="search_breed" class="form-label">พันธุ์</label>
+                        <select class="form-select" id="search_breed" name="search_breed">
+                        <option value="">ทุกพันธุ์</option>
+                        {% for breed in breeds %}
+                        <option value="{{ breed.id }}" {{ 'selected' if request.args.get('search_breed')|int == breed.id }}>{{ breed.name }}</option>
+                        {% endfor %}
+                    </select>
+                    </div>
+                    <div class="col-md-1">
+                        <label for="search_size" class="form-label">ขนาด</label>
+                        <select class="form-select" id="search_size" name="search_size">
+                        <option value="">ทุกขนาด</option>
+                        <option value="เล็ก" {{ 'selected' if request.args.get('search_size') == 'เล็ก' }}>เล็ก</option>
+                        <option value="กลาง" {{ 'selected' if request.args.get('search_size') == 'กลาง' }}>กลาง</option>
+                        <option value="ใหญ่" {{ 'selected' if request.args.get('search_size') == 'ใหญ่' }}>ใหญ่</option>
+                    </select>
+                    </div>
+                    <div class="col-md-1">
+                        <label for="search_gender" class="form-label">เพศ</label>
+                        <select class="form-select" id="search_gender" name="search_gender">
+                        <option value="">ทุกเพศ</option>
+                        <option value="ผู้" {{ 'selected' if request.args.get('search_gender') == 'ผู้' }}>ผู้</option>
+                        <option value="เมีย" {{ 'selected' if request.args.get('search_gender') == 'เมีย' }}>เมีย</option>
+                    </select>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label">&nbsp;</label>
+                        <a href="{{ url_for('manage_dogs') }}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- Search Results -->
+        {% if request.args.get('search_name') or request.args.get('search_status') or request.args.get('search_breed') or request.args.get('search_size') or request.args.get('search_gender') %}
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-search"></i> ผลการค้นหา
+            </div>
+            <div class="search-results">
+                {% if request.args.get('search_name') %}
+                <span class="badge bg-info me-2">{{ request.args.get('search_name') }}</span> {% endif %} {% if request.args.get('search_status') %}
+                <span class="badge bg-warning me-2">{{ request.args.get('search_status') }}</span> {% endif %} {% if request.args.get('search_breed') %} {% for breed in breeds %} {% if breed.id|string == request.args.get('search_breed') %}
+                <span class="badge bg-success me-2">{{ breed.name }}</span> {% endif %} {% endfor %} {% endif %} {% if request.args.get('search_size') %}
+                <span class="badge bg-primary me-2">{{ request.args.get('search_size') }}</span> {% endif %} {% if request.args.get('search_gender') %}
+                <span class="badge bg-secondary me-2">{{ request.args.get('search_gender') }}</span> {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Dogs Table -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-list"></i> รายการหมาจรในระบบ
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover dogs-table">
+                    <thead>
+                        <tr>
+                            <th>ลำดับ</th>
+                            <th>รูปภาพ</th>
+                            <th>ชื่อหมา</th>
+                            <th>สถานะ</th>
+                            <th>พันธุ์</th>
+                            <th>เพศ</th>
+                            <th>อายุ</th>
+                            <th>ขนาด</th>
+                            <th>สี</th>
+                            <th>จัดการหมา</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if dogs %} {% for dog in dogs %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                {% if dog.image %}
+                                <img src="{{ url_for('static', filename='uploads/' + dog.image) }}" alt="{{ dog.name }}" style="width: 45px; height: 45px; object-fit: cover; border-radius: 0px;" /> {% else %}
+                                <img src="{{ url_for('static', filename='images/default-dog.jpg') }}" alt="{{ dog.name }}" style="width: 45px; height: 45px; object-fit: cover; border-radius: 0px;"> {% endif %}
+                            </td>
+                            <td title="{{ dog.name }}"><strong>{{ dog.name }}</strong></td>
+                            <td title="{% if dog.status %}{{ dog.status.name }}{% else %}ไม่ระบุ{% endif %}">
+                                {% if dog.status %} {% set status_name = dog.status.name %}
+                                <!-- สถานะหมา -->
+                                {% if status_name == 'available' or status_name == 'รอรับเลี้ยง' %}
+                                <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>รอรับเลี้ยง</span> {% elif status_name == 'adopted' or status_name == 'รับเลี้ยงแล้ว' %}
+                                <span class="badge bg-success"><i class="fas fa-heart me-1"></i>รับเลี้ยงแล้ว</span> {% elif status_name == 'in_treatment' or status_name == 'กำลังรักษา' %}
+                                <span class="badge bg-info"><i class="fas fa-stethoscope me-1"></i>กำลังรักษา</span> {% elif status_name == 'not_available' or status_name == 'ไม่พร้อมรับเลี้ยง' %}
+                                <span class="badge bg-danger"><i class="fas fa-ban me-1"></i>ไม่พร้อมรับเลี้ยง</span>
+                                <!-- สถานะการรับเลี้ยง -->
+                                {% elif status_name == 'pending' or status_name == 'รอดำเนินการ' %}
+                                <span class="badge bg-warning text-dark"><i class="fas fa-hourglass-half me-1"></i>รอดำเนินการ</span> {% elif status_name == 'approved' or status_name == 'อนุมัติแล้ว' %}
+                                <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>อนุมัติแล้ว</span> {% elif status_name == 'rejected' or status_name == 'ปฏิเสธแล้ว' %}
+                                <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>ปฏิเสธแล้ว</span>
+                                <!-- สถานะคำขอหมาจร -->
+                                {% elif status_name == 'รอดำเนินการ-คำขอหมาจร' %}
+                                <span class="badge bg-warning text-dark"><i class="fas fa-file-alt me-1"></i>รอดำเนินการ-คำขอหมาจร</span> {% elif status_name == 'ดำเนินการเสร็จสิ้น-คำขอหมาจร' %}
+                                <span class="badge bg-success"><i class="fas fa-check-double me-1"></i>ดำเนินการเสร็จสิ้น-คำขอหมาจร</span>
+                                <!-- สถานะรายงานหมาที่พบ -->
+                                {% elif status_name == 'รอดำเนินการ-รายงาน' %}
+                                <span class="badge bg-warning text-dark"><i class="fas fa-flag me-1"></i>รอดำเนินการ-รายงาน</span> {% elif status_name == 'รับแล้ว' %}
+                                <span class="badge bg-info"><i class="fas fa-handshake me-1"></i>รับแล้ว</span> {% elif status_name == 'กำลังช่วยเหลือ' %}
+                                <span class="badge bg-primary"><i class="fas fa-hands-helping me-1"></i>กำลังช่วยเหลือ</span> {% elif status_name == 'ช่วยสำเร็จ' %}
+                                <span class="badge bg-success"><i class="fas fa-trophy me-1"></i>ช่วยสำเร็จ</span> {% elif status_name == 'ช่วยไม่สำเร็จ' %}
+                                <span class="badge bg-danger"><i class="fas fa-exclamation-triangle me-1"></i>ช่วยไม่สำเร็จ</span> {% elif status_name == 'เสร็จสิ้น' %}
+                                <span class="badge bg-success"><i class="fas fa-flag-checkered me-1"></i>เสร็จสิ้น</span>
+                                <!-- สถานะผู้ใช้ -->
+                                {% elif status_name == 'รออนุมัติ' %}
+                                <span class="badge bg-warning text-dark"><i class="fas fa-user-clock me-1"></i>รออนุมัติ</span> {% else %}
+                                <span class="badge bg-secondary"><i class="fas fa-question me-1"></i>{{ status_name }}</span> {% endif %} {% else %}
+                                <span class="badge bg-secondary"><i class="fas fa-question me-1"></i>ไม่ระบุ</span> {% endif %}
+                            </td>
+                            <td title="{{ dog.breed.name if dog.breed else '-' }}">{{ dog.breed.name if dog.breed else '-' }}</td>
+                            <td title="{{ dog.gender if dog.gender else '-' }}">
+                                {% if dog.gender == 'male' or dog.gender == 'ผู้' %}
+                                <span class="badge bg-primary"><i class="fas fa-mars me-1"></i>ผู้</span> {% elif dog.gender == 'female' or dog.gender == 'เมีย' %}
+                                <span class="badge bg-pink"><i class="fas fa-venus me-1"></i>เมีย</span> {% else %}
+                                <span class="badge bg-secondary"><i class="fas fa-question me-1"></i>{{ dog.gender if dog.gender else '-' }}</span> {% endif %}
+                            </td>
+                            <td title="{{ dog.age|format_age(dog.age_unit or 'ปี') }}">{{ dog.age|format_age(dog.age_unit or 'ปี') }}</td>
+                            <td title="{{ dog.size.name if dog.size else '-' }}">{{ dog.size.name if dog.size else '-' }}</td>
+                            <td title="{{ dog.color.name if dog.color else '-' }}">{{ dog.color.name if dog.color else '-' }}</td>
+                            <td style="white-space: nowrap;">
+                                <div class="d-flex gap-1 justify-content-center">
+                                    {% if dog and dog.id %}
+                                    <a href="{{ url_for('view_dog', dog_id=dog.id) }}" class="btn btn-sm btn-info" style="font-size: 0.65rem; padding: 0.15rem 0.3rem; min-width: 70px;" title="ดูรายละเอียด">
+                                        <i class="fas fa-eye me-1"></i>ดู
+                                    </a>
+                                    <a href="{{ url_for('edit_dog', dog_id=dog.id) }}" class="btn btn-sm btn-warning" style="font-size: 0.65rem; padding: 0.15rem 0.3rem; min-width: 70px;" title="แก้ไขข้อมูล">
+                                        <i class="fas fa-edit me-1"></i>แก้ไข
+                                    </a>
+                                    <a href="{{ url_for('delete_dog', dog_id=dog.id) }}" class="btn btn-sm btn-danger" style="font-size: 0.65rem; padding: 0.15rem 0.3rem; min-width: 70px;" onclick="return confirm('คุณแน่ใจว่าจะลบหมาตัวนี้?');" title="ลบข้อมูล">
+                                        <i class="fas fa-trash me-1"></i>ลบ
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">ไม่มีข้อมูล</span> {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %} {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted">ยังไม่มีข้อมูลหมา</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <script>
+            // Auto-dismiss flash messages after 2 seconds
+            document.addEventListener('DOMContentLoaded', function() {
+                // Auto-dismiss flash messages
+                const flashMessages = document.querySelectorAll('.alert');
+                flashMessages.forEach(function(message) {
+                    setTimeout(function() {
+                        if (message.parentNode) {
+                            message.parentNode.removeChild(message);
+                        }
+                    }, 2000); // 2 seconds
+                });
+
+                // Search functionality enhancements
+                const searchForm = document.querySelector('form[method="GET"]');
+                const searchInputs = searchForm.querySelectorAll('input, select');
+
+                // Auto-submit form when select values change
+                searchInputs.forEach(function(input) {
+                    if (input.tagName === 'SELECT') {
+                        input.addEventListener('change', function() {
+                            searchForm.submit();
+                        });
+                    }
+                });
+
+                // Clear search button functionality
+                const clearSearchBtn = document.querySelector('a[href="{{ url_for("manage_dogs") }}"]');
+                if (clearSearchBtn) {
+                    clearSearchBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        window.location.href = this.href;
+                    });
+                }
+            });
+        </script>
+</body>
+
+</html>

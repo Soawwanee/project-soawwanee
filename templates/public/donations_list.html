@@ -1,0 +1,99 @@
+{% extends "public/layout.html" %} {% block title %}รายการการบริจาค - โฮงเกือหมา มอ.อุบล{% endblock %} {% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-heart me-2"></i> รายการการบริจาคที่ได้รับการอนุมัติ
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="bg-info p-3 rounded">
+                            <i class="fas fa-paw fa-2x text-info mb-2"></i>
+                            <h5 class="text-info">ขอบคุณผู้ใจบุญทุกท่าน</h5>
+                            <p class="mb-0">การบริจาคของคุณช่วยให้หมาจรได้รับอาหาร การรักษา และการดูแลที่ดี</p>
+                        </div>
+                    </div>
+
+                    {% if donations %}
+                    <div class="row">
+                        {% for donation in donations %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-header bg-light">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-gift me-1"></i> {{ donation.donation_type.name }}
+                                        </h6>
+                                        <small class="text-muted">#{{ donation.id }}</small>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <strong>ผู้บริจาค:</strong> {{ donation.donor_name }}<br>
+                                        <small class="text-muted">{{ donation.donor_phone }}</small>
+                                    </div>
+
+                                    {% if donation.donation_type.name == 'เงิน' %}
+                                    <div class="mb-3">
+                                        <h5 class="text-success mb-0">
+                                            <i class="fas fa-money-bill-wave me-1"></i> {{ "{:,.0f}".format(donation.amount) }} บาท
+                                        </h5>
+                                    </div>
+                                    {% else %}
+                                    <div class="mb-3">
+                                        <strong>สิ่งของ:</strong> {{ donation.item_name or '-' }}<br> {% if donation.quantity %}
+                                        <strong>จำนวน:</strong> {{ donation.quantity }}<br> {% endif %}
+                                    </div>
+                                    {% endif %}
+
+                                    <div class="mb-3">
+                                        <strong>วันที่บริจาค:</strong><br> {% if donation.donation_date %} {{ donation.donation_date.strftime('%d/%m/%Y') }} {% else %} ไม่ระบุ {% endif %}
+                                    </div>
+
+                                    {% if donation.delivery_method %}
+                                    <div class="mb-3">
+                                        <strong>วิธีการจัดส่ง:</strong><br> {{ donation.delivery_method }}
+                                    </div>
+                                    {% endif %} {% if donation.item_description %}
+                                    <div class="mb-3">
+                                        <strong>รายละเอียด:</strong><br>
+                                        <small class="text-muted">
+                                            {{ donation.item_description[:100] }}{% if donation.item_description|length > 100 %}...{% endif %}
+                                        </small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ donation.created_at.strftime('%d/%m/%Y') }}
+                                        </small>
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>อนุมัติแล้ว
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-gift fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">ยังไม่มีการบริจาคที่ได้รับการอนุมัติ</h5>
+                        <p class="text-muted">เป็นคนแรกที่บริจาคช่วยเหลือหมาจร</p>
+                        <a href="{{ url_for('donation_form') }}" class="btn btn-success">
+                            <i class="fas fa-heart me-2"></i>บริจาคตอนนี้
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

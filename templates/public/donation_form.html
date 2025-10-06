@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ฟอร์มบริจาค | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(180deg, #eaf6fd 80%, #fff 100%);
+            color: #03418a;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .main-content {
+            flex: 1;
+        }
+        
+        .background-paw {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.12;
+        }
+        
+        .background-paw i {
+            position: absolute;
+        }
+        
+        .background-paw i:nth-child(1) {
+            left: 5vw;
+            top: 10vh;
+        }
+        
+        .background-paw i:nth-child(2) {
+            right: 10vw;
+            top: 20vh;
+        }
+        
+        .background-paw i:nth-child(3) {
+            left: 15vw;
+            bottom: 30vh;
+        }
+        
+        .background-paw i:nth-child(4) {
+            right: 5vw;
+            bottom: 15vh;
+        }
+        
+        .navbar {
+            background: #03418a;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 0px;
+        }
+        
+        .navbar .nav-link,
+        .navbar-brand {
+            color: #fff !important;
+        }
+        
+        .navbar .nav-link.active,
+        .navbar .nav-link:hover {
+            color: #a9c1f7 !important;
+        }
+        
+        .navbar-brand {
+            font-size: 1.8rem !important;
+            font-weight: 800;
+            padding: 0.5rem 0;
+        }
+        
+        .navbar-nav .nav-link {
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 0.75rem 1.2rem !important;
+            margin: 0 0.2rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-nav .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 0px;
+            padding: 0.5rem 0;
+        }
+        
+        .dropdown-item {
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+            transform: translateX(5px);
+        }
+        /* Form styling */
+        
+        .form-section {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 0px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        h2 {
+            color: #004aad;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(45deg, #ff8c00, #ff6b35) !important;
+            color: white !important;
+            border-radius: 0px !important;
+        }
+        
+        .btn-submit:hover {
+            background: linear-gradient(45deg, #ff6b35, #ff8c00) !important;
+            color: white !important;
+        }
+        
+        .btn-secondary {
+            background: #6c757d !important;
+            color: white !important;
+            border-radius: 0px !important;
+            border: none !important;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268 !important;
+            color: white !important;
+        }
+        /* Form Header Styling */
+        
+        .form-header {
+            background: linear-gradient(135deg, #03418a, #052c65);
+            color: white;
+            padding: 30px;
+            border-radius: 0px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-title-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .form-title-content {
+            text-align: center;
+        }
+        
+        .form-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: white;
+        }
+        
+        .form-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+            color: white;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #03418a;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 0px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #03418a;
+            box-shadow: 0 0 0 0.2rem rgba(3, 65, 138, 0.25);
+        }
+        
+        .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 0px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-select:focus {
+            border-color: #03418a;
+            box-shadow: 0 0 0 0.2rem rgba(3, 65, 138, 0.25);
+        }
+        
+        .btn {
+            border-radius: 0px !important;
+            font-weight: 600 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 1px !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+            border: none !important;
+            padding: 12px 30px !important;
+            font-size: 1rem !important;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px) !important;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3) !important;
+        }
+        
+        .btn:active {
+            transform: translateY(-1px) !important;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #ff8c00, #ff6b35) !important;
+            color: white !important;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #ff6b35, #ff8c00) !important;
+            color: white !important;
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, #28a745, #20c997) !important;
+            color: white !important;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(45deg, #20c997, #28a745) !important;
+            color: white !important;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #6c757d, #495057) !important;
+            color: white !important;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(45deg, #495057, #6c757d) !important;
+            color: white !important;
+        }
+        
+        .btn-lg {
+            padding: 18px 40px !important;
+            font-size: 1.1rem !important;
+            font-weight: 700 !important;
+        }
+        
+        .footer {
+            background: #03418a;
+            color: #fff;
+            padding: 1rem 0;
+            margin-top: auto;
+        }
+        
+        .footer .nav-link {
+            color: white !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 0px;
+            transition: all 0.3s ease;
+        }
+        
+        .footer .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .footer .navbar-brand {
+            color: white !important;
+            font-size: 1.6rem;
+            font-weight: bold;
+        }
+        
+        .required {
+            color: #dc3545;
+        }
+        
+        .form-text {
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+        
+        .alert {
+            border-radius: 0px;
+            border: none;
+        }
+        
+        .card,
+        .container,
+        div[style*="border-radius"] {
+            border-radius: 0px !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-paw">
+        <i class="fas fa-paw fa-7x" style="color:#b3d1f7;"></i>
+        <i class="fas fa-paw fa-4x ms-4" style="color:#b3d1f7;"></i>
+        <i class="fas fa-paw fa-5x ms-2" style="color:#b3d1f7;"></i>
+        <i class="fas fa-paw fa-3x ms-3" style="color:#b3d1f7;"></i>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm mb-0">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="{{ url_for('home') }}" style="font-size:1.6rem;">โฮงเกือหมา ม.อุบล</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}"><i class="fas fa-home me-1"></i>หน้าแรก</a></li>
+
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}"><i class="fas fa-info-circle me-1"></i>เกี่ยวกับเรา</a></li>
+
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('dogs_list') }}"><i class="fas fa-dog me-1"></i>ดูหมาทั้งหมด</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="{{ url_for('donation_form') }}"><i class="fas fa-gift me-1"></i>ร่วมบริจาค</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('dog_search') }}"><i class="fas fa-search me-1"></i>ค้นหาหมาจร</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('dog_found_report') }}"><i class="fas fa-map-marker-alt me-1"></i>รายงานพบหมาจร</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('contact') }}"><i class="fas fa-envelope me-1"></i>ติดต่อเรา</a></li>
+
+                    <!-- User Menu -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user me-1"></i>บัญชี
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% if session['user_id'] %}
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="fas fa-user-circle me-2"></i>โปรไฟล์</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('my_donations') }}"><i class="fas fa-history me-2"></i>ประวัติการบริจาค</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('my_adoptions') }}"><i class="fas fa-paw me-2"></i>ประวัติการรับเลี้ยง</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>ออกจากระบบ</a></li>
+                            {% else %}
+                            <li><a class="dropdown-item" href="{{ url_for('login') }}"><i class="fas fa-sign-in-alt me-2"></i>เข้าสู่ระบบ</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('register') }}"><i class="fas fa-user-plus me-2"></i>สมัครสมาชิก</a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %}
+        <div class="container mt-3" style="max-width: 600px;">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category=='error' else category }} alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert" style="font-size:1.1rem; border-radius: 14px;">
+                {% if category == 'success' %}
+                <i class="fas fa-check-circle me-2 text-success"></i> {% elif category == 'error' %}
+                <i class="fas fa-times-circle me-2 text-danger"></i> {% elif category == 'warning' %}
+                <i class="fas fa-exclamation-triangle me-2 text-warning"></i> {% else %}
+                <i class="fas fa-info-circle me-2 text-info"></i> {% endif %}
+                <div>{{ message }}</div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+
+        <div class="container my-5">
+            <!-- รูปภาพด้านบนฟอร์ม -->
+            <div class="row mb-4">
+                <div class="col-12 text-center">
+                    <img src="{{ url_for('static', filename='images/donation_poster.jpg') }}" alt="บริจาคช่วยเหลือหมาจร" class="img-fluid" style="height: 400px; width: 100%; object-fit: contain; object-position: center;">
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="form-header mb-4">
+                    <div class="form-title-section">
+                        <div class="form-title-content">
+                            <h2 class="form-title">แบบฟอร์มบริจาคช่วยเหลือหมาจร</h2>
+                            <p class="form-subtitle">กรอกข้อมูลเพื่อบริจาคช่วยเหลือน้องหมาจร</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- แสดงข้อมูลสมาชิกที่จะถูกใช้ -->
+                {% if user %}
+                <div class="mb-4">
+                    <div class="alert alert-info">
+                        <h5 class="alert-heading"><i class="fas fa-user me-2"></i>ข้อมูลสมาชิกที่จะใช้ในการบริจาค</h5>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>ชื่อ-นามสกุล:</strong> {{ user.full_name }}</p>
+                                <p><strong>เบอร์โทรศัพท์:</strong> {{ user.phone }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>อีเมล:</strong> {{ user.email }}</p>
+                                <p><strong>ที่อยู่:</strong> {{ user.living_environment }}</p>
+                            </div>
+                        </div>
+                        <hr>
+                        <p class="mb-0"><i class="fas fa-info-circle me-1"></i>หากต้องการแก้ไขข้อมูลส่วนตัว กรุณาไปที่ <a href="{{ url_for('profile') }}" class="alert-link">หน้าโปรไฟล์</a></p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="mb-4">
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading"><i class="fas fa-exclamation-triangle me-2"></i>กรุณาสมัครสมาชิกก่อนทำการบริจาค</h5>
+                        <hr>
+                        <p class="mb-3">เพื่อความสะดวกในการติดต่อและติดตามการบริจาค กรุณาสมัครสมาชิกและเข้าสู่ระบบก่อนทำการบริจาค</p>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('register') }}" class="btn btn-primary">
+                                <i class="fas fa-user-plus me-2"></i>สมัครสมาชิก
+                            </a>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>เข้าสู่ระบบ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('donation_form') }}" enctype="multipart/form-data">
+
+                    <div class="mb-3">
+                        <label for="donation_type" class="form-label">ประเภทการบริจาค <span class="text-danger">*</span></label>
+                        <select class="form-control" id="donation_type" name="donation_type" required>
+                            <option value="">เลือกประเภทการบริจาค</option>
+                            <option value="เงิน">เงิน</option>
+                            <option value="อาหารสัตว์">อาหารสัตว์</option>
+                            <option value="ของใช้">ของใช้</option>
+                            <option value="อื่นๆ">อื่นๆ</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="amount_field" style="display: none;">
+                        <label for="amount" class="form-label">จำนวนเงิน (บาท) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="amount" name="amount" min="0" step="0.01">
+                    </div>
+
+                    <div class="mb-3" id="item_details" style="display: none;">
+                        <label for="item_name" class="form-label">ชื่อสิ่งของ <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="item_name" name="item_name">
+                    </div>
+
+                    <div class="mb-3" id="quantity_field" style="display: none;">
+                        <label for="quantity" class="form-label">จำนวน</label>
+                        <input type="number" class="form-control" id="quantity" name="quantity" min="1">
+                    </div>
+
+                    <div class="mb-3" id="item_description_field">
+                        <label for="item_description" class="form-label">รายละเอียดสิ่งของ</label>
+                        <textarea class="form-control" id="item_description" name="item_description" rows="3" placeholder="อธิบายรายละเอียดของสิ่งของที่บริจาค"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="donation_date" class="form-label">วันที่บริจาค <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="donation_date" name="donation_date" required>
+                    </div>
+
+                    <div class="mb-3" id="payment_method_field" style="display: none;">
+                        <label for="payment_method" class="form-label">วิธีการชำระเงิน <span class="text-danger">*</span></label>
+                        <select class="form-control" id="payment_method" name="payment_method">
+                            <option value="">เลือกวิธีการชำระเงิน</option>
+                            <option value="เงินสด">เงินสด</option>
+                            <option value="โอนเงิน">โอนเงิน</option>
+                            <option value="บัตรเครดิต">บัตรเครดิต</option>
+                            <option value="พร้อมเพย์">พร้อมเพย์</option>
+                            <option value="ทรูวอลเล็ต">ทรูวอลเล็ต</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="delivery_method" class="form-label">วิธีการส่งมอบ <span class="text-danger">*</span></label>
+                        <select class="form-control" id="delivery_method" name="delivery_method" required>
+                            <option value="">เลือกวิธีการส่งมอบ</option>
+                            <option value="ส่งไปรษณีย์">ส่งไปรษณีย์</option>
+                            <option value="นำมาส่งเอง">นำมาส่งเอง</option>
+                            <option value="รับที่ศูนย์">รับที่ศูนย์</option>
+                            <option value="โอน">โอน</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="delivery_address_field">
+                        <label for="delivery_address" class="form-label">ที่อยู่สำหรับส่งมอบ</label>
+                        <textarea class="form-control" id="delivery_address" name="delivery_address" rows="3" placeholder="กรอกที่อยู่สำหรับส่งมอบสิ่งของ (ถ้าจำเป็น)"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="special_instructions" class="form-label">หมายเหตุพิเศษ</label>
+                        <textarea class="form-control" id="special_instructions" name="special_instructions" rows="3" placeholder="หมายเหตุหรือคำแนะนำพิเศษ"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="image" class="form-label">รูปภาพ (ไม่บังคับ)</label>
+                        <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                        <div class="form-text text-muted">
+                            <i class="fas fa-info-circle me-1"></i>อัปโหลดรูปภาพของสิ่งของที่บริจาค (รองรับไฟล์ JPG, PNG, GIF ขนาดไม่เกิน 5MB)
+                        </div>
+                        <!-- แสดงรูปภาพที่เลือก -->
+                        <div id="image_preview" class="mt-3" style="display: none;">
+                            <img id="image_img" src="" alt="รูปภาพสิ่งของ" style="max-width: 100%; max-height: 300px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <div class="mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeImage()">
+                                    <i class="fas fa-trash me-1"></i>ลบรูปภาพ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="confirmCheck" required>
+                            <label class="form-check-label" for="confirmCheck">
+                                กรุณาตรวจสอบข้อมูลอีกครั้งเพื่อความถูกต้อง
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons mt-4">
+                        {% if user %}
+                        <button type="submit" class="btn btn-submit">
+                            <i class="fas fa-gift"></i> ส่งข้อมูลการบริจาค
+                        </button> {% else %}
+                        <button type="button" class="btn btn-submit" disabled>
+                            <i class="fas fa-lock"></i> กรุณาสมัครสมาชิกก่อน
+                        </button> {% endif %}
+                        <a href="{{ url_for('home') }}" class="btn btn-secondary ms-3">
+                            <i class="fas fa-times"></i> ยกเลิก
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" style="background-color: #03418a; color: white; padding: 1rem 0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); border-radius: 0px;">
+        <div class="container-fluid px-4">
+            <div class="d-flex justify-content-center align-items-center">
+                <!-- Footer Menu -->
+                <div class="d-flex align-items-center">
+                    <ul class="navbar-nav d-flex flex-row gap-4 mb-0">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('home') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-home me-1"></i>หน้าแรก
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('about') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-info-circle me-1"></i>เกี่ยวกับเรา
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('dogs_list') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-dog me-1"></i>ดูหมาทั้งหมด
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('donation_form') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-gift me-1"></i>ร่วมบริจาค
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('contact') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-envelope me-1"></i>ติดต่อเรา
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-globe me-1"></i>เปลี่ยนภาษา
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="changeLanguage('th')"><i class="fas fa-flag me-2"></i>ไทย</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="changeLanguage('en')"><i class="fas fa-flag me-2"></i>English</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="changeLanguage('zh')"><i class="fas fa-flag me-2"></i>中文</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Copyright -->
+            <div class="row mt-3 pt-3" style="border-top: 1px solid rgba(255,255,255,0.2);">
+                <div class="col-12 text-center">
+                    <p class="mb-0" style="color: #ccc; font-size: 0.9rem;">© 2025 โฮงเกือหมา ม.อุบล | พัฒนาโดย ทีมงานของคุณ</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Language change function
+        window.changeLanguage = function(lang) {
+            // Store selected language in localStorage
+            localStorage.setItem('selectedLanguage', lang);
+
+            // Show success message
+            const successMsg = document.createElement('div');
+            successMsg.className = 'alert alert-success position-fixed';
+            successMsg.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+
+            let message = '';
+            switch (lang) {
+                case 'th':
+                    message = 'เปลี่ยนภาษาเป็นไทยแล้ว';
+                    break;
+                case 'en':
+                    message = 'Language changed to English';
+                    break;
+                case 'zh':
+                    message = '语言已更改为中文';
+                    break;
+            }
+
+            successMsg.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}`;
+            document.body.appendChild(successMsg);
+
+            // Remove message after 3 seconds
+            setTimeout(() => {
+                if (successMsg.parentNode) {
+                    successMsg.parentNode.removeChild(successMsg);
+                }
+            }, 3000);
+
+            // Here you can add actual language change logic
+            // For now, just show the message
+            console.log('Language changed to:', lang);
+        };
+
+        // Show/hide fields based on donation type
+        document.getElementById('donation_type').addEventListener('change', function() {
+            const amountField = document.getElementById('amount_field');
+            const itemDetails = document.getElementById('item_details');
+            const quantityField = document.getElementById('quantity_field');
+            const itemDescriptionField = document.getElementById('item_description_field');
+            const deliveryAddressField = document.getElementById('delivery_address_field');
+            const paymentMethodField = document.getElementById('payment_method_field');
+            const amount = document.getElementById('amount');
+            const itemName = document.getElementById('item_name');
+            const paymentMethod = document.getElementById('payment_method');
+
+            if (this.value === 'เงิน') {
+                amountField.style.display = 'block';
+                itemDetails.style.display = 'none';
+                quantityField.style.display = 'none';
+                itemDescriptionField.style.display = 'none';
+                deliveryAddressField.style.display = 'none';
+                paymentMethodField.style.display = 'block';
+                amount.required = true;
+                itemName.required = false;
+                paymentMethod.required = true;
+            } else if (this.value === 'อาหารสัตว์' || this.value === 'ของใช้' || this.value === 'อื่นๆ') {
+                amountField.style.display = 'none';
+                itemDetails.style.display = 'block';
+                quantityField.style.display = 'block';
+                itemDescriptionField.style.display = 'block';
+                deliveryAddressField.style.display = 'block';
+                paymentMethodField.style.display = 'none';
+                amount.required = false;
+                itemName.required = true;
+                paymentMethod.required = false;
+                paymentMethod.value = ''; // ล้างค่าที่เลือกไว้
+            } else {
+                amountField.style.display = 'none';
+                itemDetails.style.display = 'none';
+                quantityField.style.display = 'none';
+                itemDescriptionField.style.display = 'none';
+                deliveryAddressField.style.display = 'none';
+                paymentMethodField.style.display = 'none';
+                amount.required = false;
+                itemName.required = false;
+                paymentMethod.required = false;
+                paymentMethod.value = ''; // ล้างค่าที่เลือกไว้
+            }
+        });
+
+        // Image preview functionality
+        document.getElementById('image').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // ตรวจสอบขนาดไฟล์ (5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('ไฟล์รูปภาพใหญ่เกินไป กรุณาใช้ไฟล์ขนาดไม่เกิน 5MB');
+                    this.value = '';
+                    return;
+                }
+
+                // ตรวจสอบประเภทไฟล์
+                const allowedTypes = ['image/png', 'image/jpg', 'image/jpeg', 'image/gif'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('ไฟล์รูปภาพไม่ถูกต้อง กรุณาใช้ไฟล์ .png, .jpg, .jpeg, หรือ .gif');
+                    this.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('image_img').src = e.target.result;
+                    document.getElementById('image_preview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Remove image function
+        window.removeImage = function() {
+            document.getElementById('image').value = '';
+            document.getElementById('image_preview').style.display = 'none';
+        };
+
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const donationType = document.getElementById('donation_type').value;
+            const amount = document.getElementById('amount').value;
+            const itemName = document.getElementById('item_name').value;
+            const paymentMethod = document.getElementById('payment_method').value;
+
+            if (!donationType) {
+                e.preventDefault();
+                alert('กรุณาเลือกประเภทการบริจาค');
+                return false;
+            }
+
+            if (donationType === 'เงิน' && !amount) {
+                e.preventDefault();
+                alert('กรุณากรอกจำนวนเงิน');
+                return false;
+            }
+
+            if (donationType === 'เงิน' && !paymentMethod) {
+                e.preventDefault();
+                alert('กรุณาเลือกวิธีการชำระเงิน');
+                return false;
+            }
+
+            if ((donationType === 'อาหารสัตว์' || donationType === 'ของใช้' || donationType === 'อื่นๆ') && !itemName) {
+                e.preventDefault();
+                alert('กรุณากรอกชื่อสิ่งของ');
+                return false;
+            }
+        });
+    </script>
+</body>
+
+</html>

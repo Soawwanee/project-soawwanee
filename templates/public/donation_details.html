@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>รายละเอียดการบริจาค | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/common-ui.css') }}" rel="stylesheet">
+    <style>
+        /* Page-specific styles only */
+        
+        body {
+            background-color: var(--bg-primary);
+            font-family: "Kanit", sans-serif;
+        }
+        
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background-color: var(--sidebar-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 15px 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: #154a96;
+            color: #ffc107;
+        }
+        
+        .content {
+            margin-left: 240px;
+            padding: 30px;
+        }
+        
+        .top-bar {
+            background-color: var(--sidebar-color);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 0px !important;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            width: calc(100vw - 240px);
+            margin-left: -30px;
+            margin-right: -30px;
+            margin-top: -30px;
+            padding-left: 60px;
+            padding-right: 60px;
+        }
+        
+        .fs-4 {
+            font-size: 2rem;
+            font-weight: 600;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column">
+        <div class="p-3 fs-4 border-bottom"><i class="fas fa-dog me-2"></i>เจ้าหน้าที่</div>
+        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-chart-line me-2"></i>Dashboard</a>
+        <a href="{{ url_for('manage_dogs') }}" class="{% if request.endpoint == 'manage_dogs' %}active{% endif %}"><i class="fas fa-dog me-2"></i>จัดการหมา</a>
+        <a href="{{ url_for('adopted_dogs') }}" class="{% if request.endpoint == 'adopted_dogs' %}active{% endif %}"><i class="fas fa-heart me-2"></i>หมาที่รับเลี้ยงแล้ว</a>
+        <a href="{{ url_for('add_dog') }}" class="{% if request.endpoint == 'add_dog' %}active{% endif %}"><i class="fas fa-plus-circle me-2"></i>เพิ่มหมาใหม่</a>
+        <a href="{{ url_for('adoption_requests_page') }}" class="{% if request.endpoint == 'adoption_requests_page' %}active{% endif %}"><i class="fas fa-hand-holding-heart me-2"></i>คำขอรับเลี้ยง</a>
+        <a href="{{ url_for('manage_donations') }}" class="{% if request.endpoint == 'manage_donations' %}active{% endif %}"><i class="fas fa-coins me-2"></i>บริจาคที่รออนุมัติ</a>
+        <a href="{{ url_for('dog_found_reports') }}" class="{% if request.endpoint == 'dog_found_reports' %}active{% endif %}"><i class="fas fa-map-marker-alt me-2"></i>รายงานหมาพบ</a>
+        <a href="{{ url_for('manage_user_permissions') }}" class="{% if request.endpoint == 'manage_user_permissions' %}active{% endif %}"><i class="fas fa-user-shield me-2"></i>สิทธิ์ผู้ใช้</a>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Top Bar -->
+        <div class="top-bar d-flex justify-content-between align-items-center mb-4">
+            <div class="fs-5"><i class="fas fa-coins me-2"></i>รายละเอียดการบริจาค #{{ donation.id }}</div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm" style="min-width: 120px;">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-gift"></i> รายละเอียดการบริจาค
+            </div>
+
+            <div class="shadow-box">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0">
+                        <i class="fas fa-gift me-2"></i> รายละเอียดการบริจาค #{{ donation.id }}
+                    </h4>
+                    <a href="{{ url_for('manage_donations') }}" class="btn-custom">
+                        <i class="fas fa-arrow-left me-1"></i>กลับ
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- ข้อมูลผู้บริจาค -->
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-user me-2"></i> ข้อมูลผู้บริจาค
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <!-- ข้อมูลพื้นฐาน -->
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>ชื่อ-นามสกุล:</strong></div>
+                                        <div class="col-sm-8">
+                                            <div class="d-flex align-items-center">
+                                                {% if donation.user and donation.user.profile_image %}
+                                                <img src="{{ url_for('static', filename='uploads/' + donation.user.profile_image) }}" class="rounded-circle me-2" style="width: 30px; height: 30px; object-fit: cover;" alt="รูปโปรไฟล์"> {% else %}
+                                                <i class="fas fa-user-circle me-2 text-muted" style="font-size: 24px;"></i> {% endif %}
+                                                <span>{{ donation.donor_name }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>เบอร์โทรศัพท์:</strong></div>
+                                        <div class="col-sm-8">
+                                            <a href="tel:{{ donation.donor_phone }}" class="text-decoration-none">
+                                                <i class="fas fa-phone me-1 text-success"></i>{{ donation.donor_phone }}
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    {% if donation.donor_email %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>อีเมล:</strong></div>
+                                        <div class="col-sm-8">
+                                            <a href="mailto:{{ donation.donor_email }}" class="text-decoration-none">
+                                                <i class="fas fa-envelope me-1 text-primary"></i>{{ donation.donor_email }}
+                                            </a>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+
+                                    <!-- ข้อมูลเพิ่มเติมจากโปรไฟล์ (ถ้ามี user) -->
+                                    {% if donation.user %} {% if donation.user.bio %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>ข้อมูลส่วนตัว:</strong></div>
+                                        <div class="col-sm-8">
+                                            <div class="bg-light p-2 rounded">
+                                                <i class="fas fa-info-circle me-1 text-info"></i>{{ donation.user.bio }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %} {% if donation.user.experience_with_dogs %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>ประสบการณ์กับสุนัข:</strong></div>
+                                        <div class="col-sm-8">
+                                            <div class="bg-light p-2 rounded">
+                                                <i class="fas fa-paw me-1 text-warning"></i>{{ donation.user.experience_with_dogs }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %} {% if donation.user.living_environment %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>สภาพแวดล้อมที่อยู่อาศัย:</strong></div>
+                                        <div class="col-sm-8">
+                                            <div class="bg-light p-2 rounded">
+                                                <i class="fas fa-home me-1 text-success"></i>{{ donation.user.living_environment }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %} {% if donation.user.has_other_pets %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>สัตว์เลี้ยงอื่น:</strong></div>
+                                        <div class="col-sm-8">
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-pets me-1"></i>มีสัตว์เลี้ยงอื่น
+                                            </span> {% if donation.user.other_pets_description %}
+                                            <div class="mt-1">
+                                                <small class="text-muted">{{ donation.user.other_pets_description }}</small>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endif %} {% if donation.user.emergency_contact_name %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>ผู้ติดต่อฉุกเฉิน:</strong></div>
+                                        <div class="col-sm-8">
+                                            <div class="bg-light p-2 rounded">
+                                                <i class="fas fa-user-friends me-1 text-danger"></i>
+                                                <strong>{{ donation.user.emergency_contact_name }}</strong> {% if donation.user.emergency_contact_phone %}
+                                                <br><small class="text-muted">{{ donation.user.emergency_contact_phone }}</small> {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>สถานะสมาชิก:</strong></div>
+                                        <div class="col-sm-8">
+                                            {% if donation.user.role %}
+                                            <span class="badge bg-secondary">{{ donation.user.role.display_name }}</span> {% endif %} {% if donation.user.status %}
+                                            <span class="badge bg-success ms-1">{{ donation.user.status.name }}</span> {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>วันที่สมัครสมาชิก:</strong></div>
+                                        <div class="col-sm-8">
+                                            <i class="fas fa-calendar me-1 text-muted"></i> {{ donation.user.created_at.strftime('%d/%m/%Y') if donation.user.created_at else 'ไม่ระบุ' }}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ข้อมูลการบริจาค -->
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-gift me-2"></i> ข้อมูลการบริจาค
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>ประเภท:</strong></div>
+                                        <div class="col-sm-8">
+                                            <span class="badge bg-info fs-6">{{ donation.donation_type.name if donation.donation_type else 'ไม่ระบุ' }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>วันที่บริจาค:</strong></div>
+                                        <div class="col-sm-8">
+                                            {% if donation.donation_date %} {{ donation.donation_date.strftime('%d/%m/%Y %H:%M') }} {% else %} ไม่ระบุ {% endif %}
+                                        </div>
+                                    </div>
+                                    {% if donation.payment_method %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>วิธีการชำระเงิน:</strong></div>
+                                        <div class="col-sm-8">{{ donation.payment_method.name }}</div>
+                                    </div>
+                                    {% endif %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-4"><strong>สถานะ:</strong></div>
+                                        <div class="col-sm-8">
+                                            {% if donation.status %} {% set status_name = donation.status.name %} {% if status_name in ['donation_pending', 'pending', 'รอดำเนินการ'] %}
+                                            <span class="badge bg-warning fs-6">รอดำเนินการ</span> {% elif status_name in ['donation_approved', 'approved', 'อนุมัติแล้ว'] %}
+                                            <span class="badge bg-success fs-6">อนุมัติแล้ว</span> {% elif status_name in ['donation_rejected', 'rejected', 'ปฏิเสธแล้ว'] %}
+                                            <span class="badge bg-danger fs-6">ปฏิเสธแล้ว</span> {% elif status_name in ['completed', 'เสร็จสิ้น'] %}
+                                            <span class="badge bg-primary fs-6">เสร็จสิ้น</span> {% elif status_name in ['cancelled', 'ยกเลิก'] %}
+                                            <span class="badge bg-dark fs-6">ยกเลิก</span> {% else %}
+                                            <span class="badge bg-secondary fs-6">รอดำเนินการ</span> {% endif %} {% else %}
+                                            <span class="badge bg-secondary fs-6">ไม่ระบุ</span> {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ข้อมูลการส่งมอบ -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-truck me-2"></i> ข้อมูลการส่งมอบ
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row mb-3">
+                                        <div class="col-sm-3"><strong>วิธีการส่งมอบ:</strong></div>
+                                        <div class="col-sm-9">
+                                            {% if donation.delivery_method %}
+                                            <span class="badge bg-primary fs-6">
+                                                    <i class="fas fa-shipping-fast me-1"></i>{{ donation.delivery_method }}
+                                                </span> {% else %}
+                                            <span class="text-muted">ไม่ระบุ</span> {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-sm-3"><strong>ที่อยู่สำหรับส่งมอบ:</strong></div>
+                                        <div class="col-sm-9">
+                                            {% if donation.delivery_address %}
+                                            <div class="bg-light p-3 rounded border">
+                                                <div class="d-flex align-items-start">
+                                                    <i class="fas fa-map-marker-alt me-2 text-primary mt-1"></i>
+                                                    <div class="flex-grow-1">
+                                                        <strong class="text-primary">ที่อยู่จัดส่ง:</strong><br>
+                                                        <span class="text-dark">{{ donation.delivery_address }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% else %}
+                                            <div class="bg-light p-3 rounded border">
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-map-marker-alt me-2 text-muted mt-1"></i>
+                                                    <span class="text-muted">ไม่ระบุที่อยู่สำหรับส่งมอบ</span>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div> {% if donation.special_instructions %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-3"><strong>หมายเหตุพิเศษ:</strong></div>
+                                        <div class="col-sm-9">
+                                            <div class="bg-light p-3 rounded border">
+                                                <i class="fas fa-sticky-note me-2 text-warning"></i> {{ donation.special_instructions }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %} {% if donation.image %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-3"><strong>รูปภาพหลักฐาน:</strong></div>
+                                        <div class="col-sm-9">
+                                            <div class="text-center">
+                                                <img src="{{ url_for('static', filename='uploads/' + donation.image) }}" class="img-fluid rounded shadow" style="max-height: 400px; max-width: 100%;" alt="รูปภาพหลักฐานการบริจาค" onclick="openImageModal(this.src)">
+                                                <div class="mt-2">
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-image me-1"></i>คลิกเพื่อดูรูปภาพขนาดใหญ่
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- รายละเอียดการบริจาค -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-list me-2"></i> รายละเอียดการบริจาค
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    {% if donation.donation_type and donation.donation_type.name == 'เงิน' %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-3"><strong>จำนวนเงิน:</strong></div>
+                                        <div class="col-sm-9">
+                                            <h4 class="text-success mb-0">{{ "%.2f"|format(donation.amount) }} บาท</h4>
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-3"><strong>ชื่อสิ่งของ:</strong></div>
+                                        <div class="col-sm-9">{{ donation.item_name or 'ไม่ระบุ' }}</div>
+                                    </div>
+                                    {% if donation.quantity %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-3"><strong>จำนวน:</strong></div>
+                                        <div class="col-sm-9">{{ donation.quantity }}</div>
+                                    </div>
+                                    {% endif %} {% if donation.item_description %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-3"><strong>รายละเอียด:</strong></div>
+                                        <div class="col-sm-9">
+                                            <div class="bg-light p-3 rounded">
+                                                {{ donation.item_description }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %} {% endif %} {% if donation.admin_notes %}
+                                    <div class="row mb-3">
+                                        <div class="col-sm-3"><strong>หมายเหตุจากเจ้าหน้าที่:</strong></div>
+                                        <div class="col-sm-9">
+                                            <div class="bg-info p-3 rounded text-white">
+                                                {{ donation.admin_notes }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ปุ่มจัดการ -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-secondary text-white">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-cogs me-2"></i> จัดการการบริจาค
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <!-- ฟอร์มสำหรับใส่หมายเหตุ -->
+                                    <div class="mb-3">
+                                        <label for="admin_notes" class="form-label">หมายเหตุจากเจ้าหน้าที่:</label>
+                                        <textarea class="form-control" id="admin_notes" rows="3" placeholder="ใส่หมายเหตุหรือคำแนะนำสำหรับการบริจาคนี้"></textarea>
+                                    </div>
+
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <!-- ปุ่มอนุมัติ - แสดงเมื่อสถานะไม่ใช่ "อนุมัติแล้ว" หรือ "เสร็จสิ้น" -->
+                                        {% if not donation.status or donation.status.name not in ['donation_approved', 'approved', 'อนุมัติแล้ว', 'completed', 'เสร็จสิ้น'] %}
+                                        <button class="btn btn-success" onclick="updateStatus('อนุมัติแล้ว')">
+                                            <i class="fas fa-check me-1"></i>อนุมัติ
+                                        </button> {% endif %}
+
+                                        <!-- ปุ่มปฏิเสธ - แสดงเมื่อสถานะไม่ใช่ "ปฏิเสธแล้ว" หรือ "เสร็จสิ้น" -->
+                                        {% if not donation.status or donation.status.name not in ['donation_rejected', 'rejected', 'ปฏิเสธแล้ว', 'completed', 'เสร็จสิ้น'] %}
+                                        <button class="btn btn-danger" onclick="updateStatus('ปฏิเสธแล้ว')">
+                                            <i class="fas fa-times me-1"></i>ปฏิเสธ
+                                        </button> {% endif %}
+
+
+                                        <button class="btn btn-danger" onclick="deleteDonation()">
+                                            <i class="fas fa-trash me-1"></i>ลบการบริจาค
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="imageModalLabel">
+                        <i class="fas fa-image me-2"></i>รูปภาพหลักฐานการบริจาค
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalImage" src="" class="img-fluid rounded" alt="รูปภาพหลักฐานการบริจาค">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ฟังก์ชันเปิด Modal รูปภาพ
+        function openImageModal(imageSrc) {
+            document.getElementById('modalImage').src = imageSrc;
+            const imageModal = new bootstrap.Modal(document.getElementById('imageModal'));
+            imageModal.show();
+        }
+
+        function updateStatus(status) {
+            const statusText = {
+                'อนุมัติแล้ว': 'อนุมัติ',
+                'ปฏิเสธแล้ว': 'ปฏิเสธ'
+            };
+
+            if (confirm(`คุณต้องการ${statusText[status]}การบริจาคนี้หรือไม่?`)) {
+                const adminNotes = document.getElementById('admin_notes').value;
+                const formData = new URLSearchParams();
+                formData.append('status', status);
+                formData.append('admin_notes', adminNotes);
+
+                fetch(`/dashboard/update_donation_status/{{ donation.id }}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            if (status === 'อนุมัติแล้ว') {
+                                // เด้งไปหน้า dashboard/donations พร้อมข้อความอนุมัติแล้ว
+                                window.location.href = "{{ url_for('manage_donations') }}?approved=true";
+                            } else if (status === 'ปฏิเสธแล้ว') {
+                                // เด้งไปหน้า dashboard/donations พร้อมข้อความปฏิเสธแล้ว
+                                window.location.href = "{{ url_for('manage_donations') }}?rejected=true";
+                            } else {
+                                alert(`การ${statusText[status]}การบริจาคสำเร็จแล้ว`);
+                                location.reload();
+                            }
+                        } else {
+                            alert('เกิดข้อผิดพลาดในการอัปเดตสถานะ');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการอัปเดตสถานะ');
+                    });
+            }
+        }
+
+        function deleteDonation() {
+            if (confirm('คุณต้องการลบการบริจาคนี้หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้')) {
+                fetch(`/dashboard/delete_donation/{{ donation.id }}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // เด้งไปหน้า dashboard/donations พร้อมข้อความลบแล้ว
+                            window.location.href = "{{ url_for('manage_donations') }}?deleted=true";
+                        } else {
+                            alert('เกิดข้อผิดพลาดในการลบการบริจาค');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการลบการบริจาค');
+                    });
+            }
+        }
+    </script>
+
+    </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

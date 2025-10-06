@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ค้นหาหมาจร | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(180deg, #eaf6fd 80%, #fff 100%);
+            color: #03418a;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .main-content {
+            flex: 1;
+        }
+        
+        .background-paw {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.12;
+        }
+        
+        .background-paw i {
+            position: absolute;
+        }
+        
+        .background-paw i:nth-child(1) {
+            left: 5vw;
+            top: 10vh;
+        }
+        
+        .background-paw i:nth-child(2) {
+            right: 10vw;
+            top: 20vh;
+        }
+        
+        .background-paw i:nth-child(3) {
+            left: 15vw;
+            bottom: 30vh;
+        }
+        
+        .background-paw i:nth-child(4) {
+            right: 5vw;
+            bottom: 15vh;
+        }
+        
+        .navbar {
+            background: #03418a;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 0px;
+        }
+        
+        .navbar .nav-link,
+        .navbar-brand {
+            color: #fff !important;
+        }
+        
+        .navbar .nav-link.active,
+        .navbar .nav-link:hover {
+            color: #a9c1f7 !important;
+        }
+        
+        .navbar-brand {
+            font-size: 1.8rem !important;
+            font-weight: 800;
+            padding: 0.5rem 0;
+        }
+        
+        .navbar-nav .nav-link {
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 0.75rem 1.2rem !important;
+            margin: 0 0.2rem;
+            border-radius: 0px;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-nav .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 0px;
+            padding: 0.5rem 0;
+        }
+        
+        .form-section {
+            background: white;
+            border-radius: 0px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .form-title {
+            color: #03418a;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .form-subtitle {
+            color: #6c757d;
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-control,
+        .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 0px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+        }
+        
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #03418a;
+            box-shadow: 0 0 0 0.2rem rgba(3, 65, 138, 0.25);
+            background: white;
+        }
+        
+        .form-label {
+            color: #03418a;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        
+        .btn-search {
+            background: linear-gradient(135deg, #03418a 0%, #1e5ba8 100%);
+            border: none;
+            border-radius: 0px;
+            color: white;
+            font-weight: 600;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(3, 65, 138, 0.3);
+            background: linear-gradient(135deg, #1e5ba8 0%, #03418a 100%);
+        }
+        
+        .search-icon {
+            color: #03418a;
+            font-size: 1.2rem;
+        }
+        
+        .info-section {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f8f9fa 100%);
+            border-radius: 0px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #03418a;
+        }
+        
+        .info-section h5 {
+            color: #03418a;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .info-section ul {
+            margin-bottom: 0;
+        }
+        
+        .info-section li {
+            margin-bottom: 8px;
+            color: #495057;
+        }
+        
+        .btn-outline-primary {
+            border: 2px solid #03418a;
+            color: #03418a;
+            border-radius: 0px;
+            font-weight: 600;
+            padding: 10px 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-primary:hover {
+            background: #03418a;
+            border-color: #03418a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(3, 65, 138, 0.3);
+        }
+        
+        .alert {
+            border-radius: 0px;
+            border: none;
+            font-size: 1.1rem;
+        }
+        
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+        }
+        
+        .alert-danger {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+        }
+        
+        .alert-warning {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+        }
+        
+        .alert-info {
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            color: #0c5460;
+        }
+        
+        .search-summary {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f8f9fa 100%);
+            border-radius: 0px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #03418a;
+        }
+        
+        .search-params {
+            background: #f8f9fa;
+            border-radius: 0px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .dog-card {
+            background: white;
+            border-radius: 0px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .dog-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .dog-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 0px;
+        }
+        
+        .dog-info {
+            padding: 20px;
+        }
+        
+        .dog-name {
+            color: #03418a;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        .dog-details {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+        
+        .dog-description {
+            color: #333;
+            font-size: 1rem;
+            line-height: 1.4;
+            margin-top: 15px;
+        }
+        
+        .btn-adopt {
+            background: linear-gradient(135deg, #03418a 0%, #1e5ba8 100%);
+            border: none;
+            border-radius: 0px;
+            color: white;
+            font-weight: 600;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-adopt:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(3, 65, 138, 0.3);
+        }
+        
+        .btn-details {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            border-radius: 0px;
+            color: white;
+            font-weight: 600;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-details:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        .no-results i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .badge {
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: 0px;
+        }
+        
+        .badge.bg-primary {
+            background: linear-gradient(135deg, #03418a 0%, #1e5ba8 100%) !important;
+        }
+        
+        .badge.bg-pink {
+            background: linear-gradient(135deg, #e91e63 0%, #f06292 100%) !important;
+        }
+        
+        .badge.bg-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+        }
+        
+        .badge.bg-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ffeb3b 100%) !important;
+            color: #000 !important;
+        }
+        
+        .badge.bg-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #f56565 100%) !important;
+        }
+        /* Dog Card Styles from dogs_list.html */
+        
+        .dog-card img {
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 0px;
+            border-top-right-radius: 0px;
+            transition: all 0.4s ease;
+            filter: brightness(0.95);
+        }
+        
+        .dog-card:hover img {
+            filter: brightness(1.1);
+            transform: scale(1.05);
+        }
+        
+        .dog-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            border-radius: 0px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+            position: relative;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+        
+        .dog-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .dog-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff8c00, #ff6b35, #28a745);
+            z-index: 2;
+        }
+        
+        .dog-card .card-body {
+            padding: 1rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+        }
+        
+        .dog-card .dog-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #03418a;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dog-card .text-muted {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: #6c757d;
+        }
+        
+        .dog-card .badge {
+            font-size: 0.8rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .dog-card .badge.bg-primary {
+            background: linear-gradient(45deg, #03418a, #052c65) !important;
+        }
+        
+        .dog-card .badge.bg-success {
+            background: linear-gradient(45deg, #28a745, #20c997) !important;
+        }
+        
+        .dog-card .badge.bg-secondary {
+            background: linear-gradient(45deg, #6c757d, #495057) !important;
+        }
+        
+        .dog-card .dog-info {
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 0px;
+            padding: 0.75rem;
+            margin: 0.25rem 0;
+            border: 1px solid rgba(255, 140, 0, 0.1);
+        }
+        
+        .dog-card .dog-info .row {
+            margin: 0;
+            justify-content: center;
+        }
+        
+        .dog-card .dog-info .col-6 {
+            padding: 0.25rem 0.5rem;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .dog-card .dog-info .col-12 {
+            padding: 0.25rem 0.5rem;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .dog-card .dog-info .d-flex {
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .dog-card .dog-info .d-flex.align-items-start {
+            align-items: flex-start;
+        }
+        
+        .dog-card .dog-info i {
+            color: #ff8c00;
+            width: 16px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        .dog-card .dog-info .badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0px;
+        }
+        /* จัดให้ไอคอนแสดงในตำแหน่งที่ตรงกันอย่างสมบูรณ์ */
+        
+        .dog-card .dog-info .row .col-6 {
+            display: flex;
+            align-items: center;
+        }
+        
+        .dog-card .dog-info .row .col-6 .d-flex {
+            width: 100%;
+            justify-content: flex-start;
+            align-items: center;
+        }
+        
+        .dog-card .dog-info .row .col-6 .d-flex>i {
+            min-width: 16px;
+            max-width: 16px;
+            width: 16px;
+            text-align: center;
+            flex-shrink: 0;
+            margin-right: 0.25rem;
+        }
+        
+        .dog-card .dog-info .row .col-6 .d-flex>span,
+        .dog-card .dog-info .row .col-6 .d-flex>div {
+            flex: 1;
+            margin-left: 0;
+        }
+        /* จัดให้ข้อความอยู่ใกล้ไอคอนมากขึ้น */
+        
+        .dog-card .dog-info .row .col-6 .d-flex {
+            gap: 0.25rem;
+        }
+        
+        .dog-card .dog-info .row .col-6 .d-flex>i {
+            margin-right: 0;
+        }
+        
+        .dog-card .dog-info .row .col-6 .d-flex>span,
+        .dog-card .dog-info .row .col-6 .d-flex>div {
+            margin-left: 0;
+        }
+        /* Center cards when there are few results */
+        
+        .dog-results-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 200px;
+            width: 100%;
+        }
+        
+        .dog-results-container .row {
+            width: 100%;
+            justify-content: center;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        
+        .dog-results-container .col {
+            display: flex;
+            justify-content: center;
+        }
+        /* Ensure cards are centered when there are few results */
+        
+        .dog-results-container .row.justify-content-center {
+            justify-content: center !important;
+        }
+        /* Center cards when there are few results - force center */
+        
+        .dog-results-container .row {
+            justify-content: center !important;
+        }
+        
+        .dog-results-container .col {
+            justify-content: center !important;
+        }
+        /* Center cards when there are few results - additional centering */
+        
+        .dog-results-container .row .col {
+            display: flex !important;
+            justify-content: center !important;
+        }
+        /* Center cards when there are few results - force center all cards */
+        
+        .dog-results-container .row .col .card {
+            margin: 0 auto !important;
+        }
+        /* Center cards when there are few results - ensure proper centering */
+        
+        .dog-results-container .row .col {
+            flex: 0 0 auto !important;
+            max-width: none !important;
+        }
+        /* Center cards when there are few results - force center alignment */
+        
+        .dog-results-container .row {
+            align-items: center !important;
+        }
+        /* Center cards when there are few results - responsive */
+        
+        @media (max-width: 768px) {
+            .dog-results-container {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .dog-results-container {
+                justify-content: center;
+            }
+        }
+        /* Responsive adjustments */
+        
+        @media (max-width: 768px) {
+            .dog-card {
+                max-width: 320px;
+            }
+            .dog-card img {
+                height: 180px;
+            }
+            .dog-card .card-body {
+                padding: 1rem;
+            }
+            .dog-card .dog-name {
+                font-size: 1.1rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .dog-card {
+                max-width: 100%;
+            }
+            .dog-card img {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-paw">
+        <i class="fas fa-paw fa-7x" style="color:#b3d1f7;"></i>
+        <i class="fas fa-paw fa-4x ms-4" style="color:#b3d1f7;"></i>
+        <i class="fas fa-paw fa-5x ms-2" style="color:#b3d1f7;"></i>
+        <i class="fas fa-paw fa-3x ms-3" style="color:#b3d1f7;"></i>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm mb-0">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="{{ url_for('home') }}" style="font-size:1.6rem;">โฮงเกือหมา ม.อุบล</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}"><i class="fas fa-home me-1"></i>หน้าแรก</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}"><i class="fas fa-info-circle me-1"></i>เกี่ยวกับเรา</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('dogs_list') }}"><i class="fas fa-dog me-1"></i>ดูหมาทั้งหมด</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('donation_form') }}"><i class="fas fa-gift me-1"></i>ร่วมบริจาค</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="{{ url_for('dog_search') }}"><i class="fas fa-search me-1"></i>ค้นหาหมาจร</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('dog_found_report') }}"><i class="fas fa-map-marker-alt me-1"></i>รายงานพบหมาจร</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('contact') }}"><i class="fas fa-envelope me-1"></i>ติดต่อเรา</a></li>
+
+                    <!-- User Menu -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user me-1"></i>บัญชี
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% if session['user_id'] %}
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="fas fa-user-circle me-2"></i>โปรไฟล์</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('my_donations') }}"><i class="fas fa-history me-2"></i>ประวัติการบริจาค</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('my_adoptions') }}"><i class="fas fa-paw me-2"></i>ประวัติการรับเลี้ยง</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>ออกจากระบบ</a></li>
+                            {% else %}
+                            <li><a class="dropdown-item" href="{{ url_for('login') }}"><i class="fas fa-sign-in-alt me-2"></i>เข้าสู่ระบบ</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('register') }}"><i class="fas fa-user-plus me-2"></i>สมัครสมาชิก</a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %}
+        <div class="container mt-3" style="max-width: 600px;">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category=='error' else category }} alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert" style="font-size:1.1rem; border-radius: 0px;">
+                {% if category == 'success' %}
+                <i class="fas fa-check-circle me-2 text-success"></i> {% elif category == 'error' %}
+                <i class="fas fa-times-circle me-2 text-danger"></i> {% elif category == 'warning' %}
+                <i class="fas fa-exclamation-triangle me-2 text-warning"></i> {% else %}
+                <i class="fas fa-info-circle me-2 text-info"></i> {% endif %}
+                <div>{{ message }}</div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+
+        <div class="container my-5">
+            <!-- Search Results (แสดงข้างนอกฟอร์ม) -->
+            {% if dogs %}
+            <div class="mb-5">
+                <div class="search-summary">
+                    <h3 class="mb-3">
+                        <i class="fas fa-search me-2"></i> ผลการค้นหา
+                    </h3>
+                    <p class="mb-0">
+                        พบหมาจร <strong>{{ dogs|length }}</strong> ตัวที่ตรงกับเงื่อนไขการค้นหา
+                    </p>
+                </div>
+
+                <!-- Search Parameters -->
+                {% if search_params %}
+                <div class="search-params">
+                    <h6 class="mb-2">
+                        <i class="fas fa-filter me-2"></i> เงื่อนไขการค้นหา:
+                    </h6>
+                    <div class="row">
+                        {% if search_params.breed %}
+                        <div class="col-md-3 mb-2">
+                            <strong>พันธุ์:</strong> {{ search_params.breed }}
+                        </div>
+                        {% endif %} {% if search_params.gender %}
+                        <div class="col-md-3 mb-2">
+                            <strong>เพศ:</strong> {{ search_params.gender }}
+                        </div>
+                        {% endif %} {% if search_params.size %}
+                        <div class="col-md-3 mb-2">
+                            <strong>ขนาด:</strong> {{ search_params.size }}
+                        </div>
+                        {% endif %} {% if search_params.color %}
+                        <div class="col-md-3 mb-2">
+                            <strong>สี:</strong> {{ search_params.color }}
+                        </div>
+                        {% endif %} {% if search_params.age %}
+                        <div class="col-md-3 mb-2">
+                            <strong>อายุ:</strong> {{ search_params.age }}
+                        </div>
+                        {% endif %} {% if search_params.personality %}
+                        <div class="col-md-3 mb-2">
+                            <strong>บุคลิก:</strong> {{ search_params.personality }}
+                        </div>
+                        {% endif %} {% if search_params.temperament %}
+                        <div class="col-md-3 mb-2">
+                            <strong>อารมณ์:</strong> {{ search_params.temperament }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Results -->
+                <div class="dog-results-container">
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-3 row-cols-xl-4 g-4 justify-content-center" style="max-width: 1400px; margin: 0 auto; margin-bottom: 4rem;">
+                        {% for dog in dogs %}
+                        <div class="col">
+                            <div class="card dog-card h-100" style="margin: 0 10px; min-height: 350px;">
+                                <div class="position-relative">
+                                    <img src="{{ url_for('static', filename='uploads/' + dog.image) if dog.image else url_for('static', filename='images/default-dog.jpg') }}" class="card-img-top" alt="รูปหมา" />
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        {% if dog.status and dog.status.name %} {% set status_name = dog.status.name %} {% if status_name == 'รอรับเลี้ยง' %}
+                                        <span class="badge bg-warning text-dark">รอรับเลี้ยง</span> {% elif status_name == 'รับเลี้ยงแล้ว' %}
+                                        <span class="badge bg-success">รับเลี้ยงแล้ว</span> {% elif status_name == 'กำลังรักษา' %}
+                                        <span class="badge bg-info">กำลังรักษา</span> {% elif status_name == 'ไม่พร้อมรับเลี้ยง' %}
+                                        <span class="badge bg-danger">ไม่พร้อมรับเลี้ยง</span> {% else %}
+                                        <span class="badge bg-secondary">{{ status_name }}</span> {% endif %} {% else %}
+                                        <span class="badge bg-light text-dark">ไม่ระบุ</span> {% endif %}
+                                    </div>
+                                </div>
+                                <div class="card-body text-center d-flex flex-column" style="padding: 1rem;">
+                                    <div class="flex-grow-1">
+                                        <h5 class="dog-name mb-3" style="font-size: 1.2rem; font-weight: 600;">{{ dog.name }}</h5>
+                                        <div class="dog-info mb-3">
+                                            <div class="row text-muted small g-2">
+                                                <div class="col-6">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-venus-mars me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                        <span>{{ dog.gender if dog.gender else '-' }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-birthday-cake me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                        <span>{{ dog.age|format_age(dog.age_unit or 'ปี') }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-dog me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                        <span>{{ dog.breed.name or '-' }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-palette me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                        <span>{{ dog.color.name or '-' }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-ruler me-2" style="color: #ff8c00; width: 16px;"></i> {% if dog.size and dog.size.name %} {% if dog.size.name == 'เล็ก' %}
+                                                        <span class="badge" style="background: #28a745; color: white; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">เล็ก</span> {% elif dog.size.name == 'กลาง' %}
+                                                        <span class="badge" style="background: #ffc107; color: black; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">กลาง</span> {% elif dog.size.name == 'ใหญ่' %}
+                                                        <span class="badge" style="background: #dc3545; color: white; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">ใหญ่</span> {% else %}
+                                                        <span class="badge" style="background: #6c757d; color: white; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">{{ dog.size.name }}</span> {% endif %} {% else %}
+                                                        <span class="badge" style="background: #6c757d; color: white; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">ไม่ระบุ</span> {% endif %}
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-weight me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                        <span>{{ dog.weight or '-' }}{% if dog.weight %} กก.{% endif %}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-auto">
+                                        <div class="d-grid gap-2">
+                                            <a href="{{ url_for('adoption_form') }}?dog_name={{ dog.name }}&color={{ dog.color.name }}&age={{ dog.age|format_age(dog.age_unit or 'ปี') }}&gender={{ dog.gender }}&breed={{ dog.breed.name }}&size={{ dog.size.name if dog.size else 'ไม่ระบุ' }}&weight={{ dog.weight or '-' }}&personality={{ dog.personality or '-' }}&temperament={{ dog.temperament or '-' }}&health={{ dog.health_status or '-' }}&story={{ dog.story or '-' }}&image={{ url_for('static', filename='uploads/' + (dog.image if dog.image else 'IMG_8435.jpg')) }}"
+                                                class="btn btn-sm" style="background: linear-gradient(135deg, #ff8c00, #ff6b35); border: none; color: white; border-radius: 0px;">
+                                                <i class="fas fa-heart me-2"></i>ขอรับเลี้ยง
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" style="border-radius: 0px; border-color: #ff8c00; color: #ff8c00;" data-dog-name="{{ dog.name|e }}" data-dog-description="{{ dog.description|e }}" data-dog-age="{{ dog.age }}" data-dog-age-unit="{{ dog.age_unit or 'ปี' }}"
+                                                data-dog-gender="{{ dog.gender }}" data-dog-breed="{{ (dog.breed.name or '-')|e }}" data-dog-color="{{ (dog.color.name or '-')|e }}" data-dog-size="{{ (dog.size.name if dog.size else 'ไม่ระบุ')|e }}" data-dog-weight="{{ dog.weight or '-' }}"
+                                                data-dog-personality="{{ (dog.personality or '-')|e }}" data-dog-temperament="{{ (dog.temperament or '-')|e }}" data-dog-health="{{ (dog.health_status or '-')|e }}" data-dog-story="{{ (dog.story or '-')|e }}"
+                                                data-dog-status="{{ (dog.status.name if dog.status else 'ไม่ระบุ')|e }}" data-dog-spay-neuter="{{ 'ทำหมันแล้ว' if dog.is_spayed_neutered else 'ยังไม่ทำหมัน' }}" data-dog-vaccine-shot="{{ dog.vaccine_shot or 0 }}"
+                                                data-dog-last-vaccine="{{ dog.vaccine_date.strftime('%d/%m/%Y') if dog.vaccine_date else '-' }}" data-dog-found-location="{{ (dog.found_location or '-')|e }}" data-dog-intake-date="{{ dog.intake_date.strftime('%d/%m/%Y') if dog.intake_date else '-' }}"
+                                                onclick="showDogDetailsFromData(this)">
+                                                <i class="fas fa-info-circle me-2"></i>ดูรายละเอียด
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% elif search_params %}
+            <!-- No Results -->
+            <div class="mb-5">
+                <div class="no-results">
+                    <i class="fas fa-search fa-3x mb-3"></i>
+                    <h4>ไม่พบหมาจรที่ตรงกับเงื่อนไข</h4>
+                    <p class="mb-4">ลองปรับเงื่อนไขการค้นหาหรือลองค้นหาด้วยคำอื่น</p>
+                    <a href="{{ url_for('dog_search') }}" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i> ค้นหาใหม่
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Search Form Section -->
+            <div class="form-section">
+                <div class="form-header mb-4">
+                    <div class="form-title-section">
+                        <div class="form-title-content">
+                            <h2 class="form-title">ค้นหาหมาจรที่ใช่สำหรับคุณ</h2>
+                            <p class="form-subtitle">ใช้ระบบค้นหาและกรองเพื่อหาหมาจรที่ตรงกับความต้องการของคุณ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Section - วิธีการใช้งาน -->
+                <div class="info-section">
+                    <h5 class="alert-heading">
+                        <i class="fas fa-info-circle me-2"></i> วิธีการใช้งาน
+                    </h5>
+                    <ul class="mb-0">
+                        <li><strong>ค้นหาด้วยคำสำคัญ:</strong> พิมพ์ชื่อหมาจร, บุคลิก, หรืออารมณ์ที่ต้องการ</li>
+                        <li><strong>กรองตามเงื่อนไข:</strong> เลือกพันธุ์, เพศ, ขนาด, สี, หรืออายุที่ต้องการ</li>
+                        <li><strong>ผลลัพธ์:</strong> ระบบจะแสดงหมาจรที่ตรงกับเงื่อนไขที่คุณเลือก</li>
+                        <li><strong>ขอรับเลี้ยง:</strong> คลิกที่หมาจรที่สนใจเพื่อไปยังหน้าขอรับเลี้ยง</li>
+                    </ul>
+                </div>
+
+                <!-- Search Form -->
+                <form method="POST" action="{{ url_for('dog_search') }}">
+                    <div class="row">
+                        <!-- Breed Filter -->
+                        <div class="col-md-6 mb-3">
+                            <label for="breed" class="form-label">
+                                <i class="fas fa-paw search-icon me-2"></i>
+                                พันธุ์
+                            </label>
+                            <select class="form-select" id="breed" name="breed">
+                                <option value="">ทั้งหมด</option>
+                                {% for breed in breeds %}
+                                <option value="{{ breed.name }}">{{ breed.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Gender Filter -->
+                        <div class="col-md-6 mb-3">
+                            <label for="gender" class="form-label">
+                                <i class="fas fa-venus-mars search-icon me-2"></i>
+                                เพศ
+                            </label>
+                            <select class="form-select" id="gender" name="gender">
+                                <option value="">ทั้งหมด</option>
+                                <option value="ผู้">ตัวผู้</option>
+                                <option value="เมีย">ตัวเมีย</option>
+                            </select>
+                        </div>
+
+                        <!-- Size Filter -->
+                        <div class="col-md-6 mb-3">
+                            <label for="size" class="form-label">
+                                <i class="fas fa-ruler search-icon me-2"></i>
+                                ขนาด
+                            </label>
+                            <select class="form-select" id="size" name="size">
+                                <option value="">ทั้งหมด</option>
+                                {% for size in sizes %}
+                                <option value="{{ size.name }}">{{ size.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Color Filter -->
+                        <div class="col-md-6 mb-3">
+                            <label for="color" class="form-label">
+                                <i class="fas fa-palette search-icon me-2"></i>
+                                สี
+                            </label>
+                            <select class="form-select" id="color" name="color">
+                                <option value="">ทั้งหมด</option>
+                                {% for color in colors %}
+                                <option value="{{ color.name }}">{{ color.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Age Filter -->
+                        <div class="col-md-6 mb-3">
+                            <label for="age" class="form-label">
+                                <i class="fas fa-birthday-cake search-icon me-2"></i>
+                                อายุ
+                            </label>
+                            <input type="text" class="form-control" id="age" name="age" placeholder="เช่น 2, 3-5, มากกว่า 7">
+                        </div>
+
+                        <!-- Personality Filter -->
+                        <div class="col-md-6 mb-3">
+                            <label for="personality" class="form-label">
+                                <i class="fas fa-heart search-icon me-2"></i>
+                                บุคลิก
+                            </label>
+                            <select class="form-select" id="personality" name="personality">
+                                <option value="">ทั้งหมด</option>
+                                <option value="ขี้เล่น">ขี้เล่น</option>
+                                <option value="สงบ">สงบ</option>
+                                <option value="กระตือรือร้น">กระตือรือร้น</option>
+                                <option value="อ่อนโยน">อ่อนโยน</option>
+                                <option value="ขี้อาย">ขี้อาย</option>
+                                <option value="มั่นใจ">มั่นใจ</option>
+                                <option value="เป็นมิตร">เป็นมิตร</option>
+                                <option value="อิสระ">อิสระ</option>
+                            </select>
+                        </div>
+
+                        <!-- Temperament Filter -->
+                        <div class="col-md-6 mb-3">
+                            <label for="temperament" class="form-label">
+                                <i class="fas fa-smile search-icon me-2"></i>
+                                อารมณ์
+                            </label>
+                            <select class="form-select" id="temperament" name="temperament">
+                                <option value="">ทั้งหมด</option>
+                                <option value="ร่าเริง">ร่าเริง</option>
+                                <option value="สงบ">สงบ</option>
+                                <option value="กระตือรือร้น">กระตือรือร้น</option>
+                                <option value="อ่อนโยน">อ่อนโยน</option>
+                                <option value="ขี้อาย">ขี้อาย</option>
+                                <option value="มั่นใจ">มั่นใจ</option>
+                                <option value="เป็นมิตร">เป็นมิตร</option>
+                                <option value="อิสระ">อิสระ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Search Button -->
+                    <div class="row">
+                        <div class="col-12 text-center">
+                            <button type="submit" class="btn btn-search btn-lg">
+                                <i class="fas fa-search me-2"></i>
+                                ค้นหาหมาจร
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Back to Dogs List -->
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('dogs_list') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-arrow-left me-2"></i> กลับไปดูรายการหมาจรทั้งหมด
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ติดตามเราได้ที่ Section -->
+    <section class="py-5" style="padding-top: 15px !important; padding-bottom: 30px !important; min-height: 15vh; display: flex; align-items: center;">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <div class="mb-4">
+                        <h2 class="display-5 fw-bold mb-3">คุณสามารถติดตามและติดต่อเราได้ที่</h2>
+                    </div>
+
+                    <div class="text-center">
+                        <h3 class="h4 fw-bold mb-4">โฮงเกือหมา ม.อุบล - ช่วยเหลือหมาจรและให้โอกาสใหม่</h3>
+
+                        <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                            <a href="https://www.facebook.com/people/%E0%B9%82%E0%B8%AE%E0%B8%87%E0%B9%80%E0%B8%81%E0%B8%B7%E0%B8%AD%E0%B8%AB%E0%B8%A1%E0%B8%B2-%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A7%E0%B8%B4%E0%B8%97%E0%B8%A2%E0%B8%B2%E0%B8%A5%E0%B8%B1%E0%B8%A2%E0%B8%AD%E0%B8%B8%E0%B8%9A%E0%B8%A5%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5/100076316526329/"
+                                target="_blank" class="btn btn-primary btn-lg">
+                                <i class="fab fa-facebook-f me-2"></i>Facebook
+                            </a>
+                            <a href="tel:0891234567" class="btn btn-success btn-lg">
+                                <i class="fas fa-phone me-2"></i>โทร 089-123-4567
+                            </a>
+                            <a href="mailto:info@dogcare.com" class="btn btn-info btn-lg">
+                                <i class="fas fa-envelope me-2"></i>อีเมล info@dogcare.com
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" style="background-color: #03418a; color: white; padding: 1rem 0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); border-radius: 0px;">
+        <div class="container-fluid px-4">
+            <div class="d-flex justify-content-center align-items-center">
+                <!-- Footer Menu -->
+                <div class="d-flex align-items-center">
+                    <ul class="navbar-nav d-flex flex-row gap-4 mb-0">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('home') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-home me-1"></i>หน้าแรก
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('dogs_list') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-dog me-1"></i>ดูหมาทั้งหมด
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('donation_form') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-gift me-1"></i>ร่วมบริจาค
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('dog_search') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-search me-1"></i>ค้นหาหมาจร
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('dog_found_report') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-map-marker-alt me-1"></i>รายงานพบหมาจร
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('contact') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-envelope me-1"></i>ติดต่อเรา
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-globe me-1"></i>เปลี่ยนภาษา
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="changeLanguage('th')"><i class="fas fa-flag me-2"></i>ไทย</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="changeLanguage('en')"><i class="fas fa-flag me-2"></i>English</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="changeLanguage('zh')"><i class="fas fa-flag me-2"></i>中文</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Copyright -->
+            <div class="row mt-3 pt-3" style="border-top: 1px solid rgba(255,255,255,0.2);">
+                <div class="col-12 text-center">
+                    <p class="mb-0" style="color: #ccc; font-size: 0.9rem;">© 2025 โฮงเกือหมา ม.อุบล | พัฒนาโดย ทีมงานของคุณ</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Auto-dismiss flash messages after 2 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-dismiss flash messages
+            const flashMessages = document.querySelectorAll('.alert');
+            flashMessages.forEach(function(message) {
+                setTimeout(function() {
+                    if (message.parentNode) {
+                        message.parentNode.removeChild(message);
+                    }
+                }, 2000); // 2 seconds
+            });
+
+            // Add action for social media links
+            const socialLinks = document.querySelectorAll('a[href="#"]');
+            socialLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const text = this.textContent || this.querySelector('i').className;
+                    if (text.includes('instagram')) {
+                        window.open('https://www.instagram.com/dogcare_ubon', '_blank');
+                    } else if (text.includes('line')) {
+                        window.open('https://line.me/ti/p/@dogcare_ubon', '_blank');
+                    }
+                });
+            });
+
+            // Add enhanced action for "ดูหมาทั้งหมด" buttons
+            const dogListButtons = document.querySelectorAll('a[href*="dogs_list"]');
+            dogListButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    // Add loading effect
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>กำลังโหลด...';
+                    this.style.pointerEvents = 'none';
+
+                    // Simulate loading time
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.style.pointerEvents = 'auto';
+
+                        // Add success message
+                        const successMsg = document.createElement('div');
+                        successMsg.className = 'alert alert-success position-fixed';
+                        successMsg.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+                        successMsg.innerHTML = '<i class="fas fa-check-circle me-2"></i>กำลังนำคุณไปยังรายการหมาจร...';
+                        document.body.appendChild(successMsg);
+
+                        // Remove message after 3 seconds
+                        setTimeout(() => {
+                            if (successMsg.parentNode) {
+                                successMsg.parentNode.removeChild(successMsg);
+                            }
+                        }, 3000);
+                    }, 1000);
+                });
+            });
+        });
+
+        // Language change function
+        function changeLanguage(lang) {
+            const messages = {
+                'th': 'เปลี่ยนเป็นภาษาไทยแล้ว',
+                'en': 'Language changed to English',
+                'zh': '语言已更改为中文'
+            };
+
+            const successMsg = document.createElement('div');
+            successMsg.className = 'alert alert-info position-fixed';
+            successMsg.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            successMsg.innerHTML = `<i class="fas fa-globe me-2"></i>${messages[lang]}`;
+            document.body.appendChild(successMsg);
+
+            // Remove message after 3 seconds
+            setTimeout(() => {
+                if (successMsg.parentNode) {
+                    successMsg.parentNode.removeChild(successMsg);
+                }
+            }, 3000);
+        }
+
+        // Function to format age display
+        function formatAgeDisplay(age, ageUnit) {
+            if (!age) return "ไม่ระบุ";
+
+            const ageInt = parseInt(age);
+            if (isNaN(ageInt)) return age;
+
+            if (ageUnit === 'เดือน') {
+                if (ageInt >= 12) {
+                    const years = Math.floor(ageInt / 12);
+                    const months = ageInt % 12;
+                    if (months === 0) {
+                        return `${years} ปี`;
+                    } else {
+                        return `${years} ปี ${months} เดือน`;
+                    }
+                } else {
+                    return `${ageInt} เดือน`;
+                }
+            } else {
+                return `${ageInt} ปี`;
+            }
+        }
+
+        // Function to show dog details in modal
+        function showDogDetails(name, description, age, ageUnit, gender, breed, color, size, weight, personality, temperament, healthStatus, story, status, spayNeuter, vaccineShot, lastVaccine, foundLocation, intakeDate) {
+            // สร้าง HTML สำหรับแสดงข้อมูลแบบเดียวกับ card
+            let sizeBadge = '';
+            if (size && size !== '-' && size !== 'ไม่ระบุ') {
+                if (size === 'เล็ก') {
+                    sizeBadge = '<span class="badge" style="background: #28a745; color: white; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">เล็ก</span>';
+                } else if (size === 'กลาง') {
+                    sizeBadge = '<span class="badge" style="background: #ffc107; color: black; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">กลาง</span>';
+                } else if (size === 'ใหญ่') {
+                    sizeBadge = '<span class="badge" style="background: #dc3545; color: white; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">ใหญ่</span>';
+                } else {
+                    sizeBadge = `<span class="badge" style="background: #6c757d; color: white; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">${size}</span>`;
+                }
+            } else {
+                sizeBadge = '<span class="badge" style="background: #6c757d; color: white; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">ไม่ระบุ</span>';
+            }
+
+            let healthBadge = '';
+            if (healthStatus && healthStatus !== '-') {
+                if (healthStatus === 'สุขภาพดี') {
+                    healthBadge = '<span class="badge ms-1" style="background: #28a745; color: white; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">สุขภาพดี</span>';
+                } else if (healthStatus === 'ป่วย') {
+                    healthBadge = '<span class="badge ms-1" style="background: #dc3545; color: white; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">ป่วย</span>';
+                } else if (healthStatus === 'บาดเจ็บ') {
+                    healthBadge = '<span class="badge ms-1" style="background: #ffc107; color: black; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">บาดเจ็บ</span>';
+                } else {
+                    healthBadge = `<span class="badge ms-1" style="background: #6c757d; color: white; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">${healthStatus}</span>`;
+                }
+            }
+
+            const modal = `
+                <div class="modal fade" id="dogDetailsModal" tabindex="-1" aria-labelledby="dogDetailsModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content" style="border-radius: 0px;">
+                            <div class="modal-header" style="background: linear-gradient(135deg, #ff8c00, #ff6b35); color: white;">
+                                <h5 class="modal-title" id="dogDetailsModalLabel">
+                                    <i class="fas fa-dog me-2"></i>รายละเอียด ${name}
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="dog-info mb-3">
+                                    <div class="row text-muted small g-2">
+                                        <!-- แถวที่ 1: เพศ และ อายุ -->
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-venus-mars me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                <span>${gender || '-'}</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-birthday-cake me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                <span>${formatAgeDisplay(age, ageUnit || 'ปี')}</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- แถวที่ 2: พันธุ์ และ สี -->
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-dog me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                <span>${breed || '-'}</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-palette me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                <span>${color || '-'}</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- แถวที่ 3: ขนาด และ น้ำหนัก -->
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-ruler me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                ${sizeBadge}
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-weight me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                <span>${weight || '-'}${weight ? ' กก.' : ''}</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- แถวที่ 4: บุคลิกภาพ และ สุขภาพ -->
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-start">
+                                                <i class="fas fa-heart me-2 mt-1" style="color: #ff8c00; width: 16px;"></i>
+                                                <div>
+                                                    <strong class="text-dark small">บุคลิก:</strong>
+                                                    <span class="text-muted small ms-1">${personality && personality !== '-' ? (personality.length > 30 ? personality.substring(0, 30) + '...' : personality) : 'ไม่ระบุ'}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-heartbeat me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                <div>
+                                                    <strong class="text-dark small">สุขภาพ:</strong>
+                                                    ${healthBadge}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- แถวที่ 5: อารมณ์ และ การทำหมัน -->
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-start">
+                                                <i class="fas fa-smile me-2 mt-1" style="color: #ff8c00; width: 16px;"></i>
+                                                <div>
+                                                    <strong class="text-dark small">อารมณ์:</strong>
+                                                    <span class="text-muted small ms-1">${temperament && temperament !== '-' ? (temperament.length > 30 ? temperament.substring(0, 30) + '...' : temperament) : 'ไม่ระบุ'}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-cut me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                <div>
+                                                    <strong class="text-dark small">การทำหมัน:</strong>
+                                                    <span class="text-muted small ms-1">${spayNeuter && spayNeuter !== '-' ? spayNeuter : 'ไม่ระบุ'}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- แถวที่ 6: วัคซีน -->
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-syringe me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                <div>
+                                                    <strong class="text-dark small">วัคซีน:</strong>
+                                                    <span class="badge ms-1" style="background: ${(vaccineShot && parseInt(vaccineShot) >= 3) ? '#28a745' : '#dc3545'}; color: white; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">${(vaccineShot && parseInt(vaccineShot) >= 3) ? 'ครบ' : 'ไม่ครบ'}</span>
+                                                    ${lastVaccine && lastVaccine !== '-' ? `<span class="text-muted small ms-2">(ล่าสุด: ${lastVaccine})</span>` : ''}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- แถวที่ 7: สถานที่พบ และ สถานะ -->
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-start">
+                                                <i class="fas fa-map-marker-alt me-2 mt-1" style="color: #ff8c00; width: 16px;"></i>
+                                                <div>
+                                                    <strong class="text-dark small">สถานที่พบ:</strong>
+                                                    <span class="text-muted small ms-1">${foundLocation && foundLocation !== '-' ? (foundLocation.length > 30 ? foundLocation.substring(0, 30) + '...' : foundLocation) : 'ไม่ระบุ'}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-info-circle me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                <div>
+                                                    <strong class="text-dark small">สถานะ:</strong>
+                                                    <span class="badge ms-1" style="background: ${status === 'รอรับเลี้ยง' ? '#ffc107' : status === 'รับเลี้ยงแล้ว' ? '#28a745' : status === 'ไม่พร้อมรับเลี้ยง' ? '#dc3545' : '#6c757d'}; color: ${status === 'รอรับเลี้ยง' ? 'black' : 'white'}; font-size: 0.7rem; padding: 0.2rem 0.4rem; border-radius: 8px;">${status || 'ไม่ระบุ'}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- แถวที่ 8: วันที่เข้ามา -->
+                                        <div class="col-6">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-calendar-alt me-2" style="color: #ff8c00; width: 16px;"></i>
+                                                <div>
+                                                    <strong class="text-dark small">วันที่เข้ามา:</strong>
+                                                    <span class="text-muted small ms-1">${intakeDate && intakeDate !== '-' ? intakeDate : 'ไม่ระบุ'}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                ${description ? `
+                                <hr>
+                                <div class="mb-3">
+                                    <h6 class="fw-bold text-primary mb-2">คำอธิบาย</h6>
+                                    <p class="text-muted">${description}</p>
+                                </div>
+                                ` : ''}
+                                ${story && story !== '-' ? `
+                                <hr>
+                                <div class="mb-3">
+                                    <h6 class="fw-bold text-primary mb-2">เรื่องราว</h6>
+                                    <p class="text-muted">${story}</p>
+                                </div>
+                                ` : ''}
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 0px;">ปิด</button>
+                                <a href="{{ url_for('adoption_form') }}?dog_name=${encodeURIComponent(name)}&color=${encodeURIComponent(color || '')}&age=${encodeURIComponent(formatAgeDisplay(age, ageUnit || 'ปี'))}&gender=${encodeURIComponent(gender || '')}&breed=${encodeURIComponent(breed || '')}&size=${encodeURIComponent(size || '')}&weight=${encodeURIComponent(weight || '')}&personality=${encodeURIComponent(personality || '')}&temperament=${encodeURIComponent(temperament || '')}&health=${encodeURIComponent(healthStatus || '')}&story=${encodeURIComponent(story || '')}&image={{ url_for('static', filename='uploads/IMG_8435.jpg') }}" class="btn" style="background: linear-gradient(135deg, #ff8c00, #ff6b35); border: none; color: white; border-radius: 0px;">
+                                    <i class="fas fa-heart me-2"></i>ขอรับเลี้ยง
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Remove existing modal if any
+            const existingModal = document.getElementById('dogDetailsModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+
+            // Add new modal to body
+            document.body.insertAdjacentHTML('beforeend', modal);
+
+            // Show modal
+            const modalElement = new bootstrap.Modal(document.getElementById('dogDetailsModal'));
+            modalElement.show();
+        }
+
+        // Function to show dog details from data attributes
+        function showDogDetailsFromData(button) {
+            const name = button.getAttribute('data-dog-name');
+            const description = button.getAttribute('data-dog-description');
+            const age = button.getAttribute('data-dog-age');
+            const ageUnit = button.getAttribute('data-dog-age-unit');
+            const gender = button.getAttribute('data-dog-gender');
+            const breed = button.getAttribute('data-dog-breed');
+            const color = button.getAttribute('data-dog-color');
+            const size = button.getAttribute('data-dog-size');
+            const weight = button.getAttribute('data-dog-weight');
+            const personality = button.getAttribute('data-dog-personality');
+            const temperament = button.getAttribute('data-dog-temperament');
+            const healthStatus = button.getAttribute('data-dog-health');
+            const story = button.getAttribute('data-dog-story');
+            const status = button.getAttribute('data-dog-status');
+            const spayNeuter = button.getAttribute('data-dog-spay-neuter');
+            const vaccineShot = button.getAttribute('data-dog-vaccine-shot');
+            const lastVaccine = button.getAttribute('data-dog-last-vaccine');
+            const foundLocation = button.getAttribute('data-dog-found-location');
+            const intakeDate = button.getAttribute('data-dog-intake-date');
+
+            showDogDetails(name, description, age, ageUnit, gender, breed, color, size, weight, personality, temperament, healthStatus, story, status, spayNeuter, vaccineShot, lastVaccine, foundLocation, intakeDate);
+        }
+    </script>
+</body>
+
+</html>

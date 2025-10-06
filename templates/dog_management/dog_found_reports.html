@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>รายงานหมาพบ | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/common-ui.css') }}" rel="stylesheet">
+    <style>
+        /* Page-specific styles only */
+        
+        body {
+            background-color: var(--bg-primary);
+            font-family: "Kanit", sans-serif;
+        }
+        
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background-color: var(--sidebar-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 15px 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: #154a96;
+            color: #ffc107;
+        }
+        
+        .content {
+            margin-left: 240px;
+            padding: 30px;
+        }
+        
+        .top-bar {
+            background-color: var(--sidebar-color);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 0px !important;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            width: calc(100vw - 240px);
+            margin-left: -30px;
+            margin-right: -30px;
+            margin-top: -30px;
+            padding-left: 60px;
+            padding-right: 60px;
+        }
+        
+        .reports-table {
+            table-layout: fixed;
+            width: 100%;
+            min-width: 1650px;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #dee2e6;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: var(--main-color);
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: var(--main-color-dark);
+        }
+        
+        .btn-custom {
+            background: linear-gradient(45deg, var(--primary-blue), var(--sidebar-color));
+            color: white;
+            border: none;
+            border-radius: 0px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-custom:hover {
+            background: linear-gradient(45deg, var(--sidebar-color), var(--primary-blue));
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(3, 65, 138, 0.3);
+        }
+        
+        .reports-table th {
+            background: var(--main-color);
+            color: var(--white);
+            border: 2px solid var(--sidebar-color);
+            font-weight: 600;
+            padding: 12px 8px;
+            text-align: center;
+            border-radius: 0px !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 120px;
+            font-size: 0.85rem;
+            line-height: 1.2;
+        }
+        
+        .reports-table td {
+            vertical-align: middle;
+            padding: 12px 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border: 2px solid #dee2e6;
+            font-size: 0.9rem;
+            text-align: center;
+            line-height: 1.2;
+            max-width: 200px;
+        }
+        
+        .reports-table tr:hover {
+            background-color: rgba(5, 44, 101, 0.05);
+        }
+        
+        .reports-table tbody tr {
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .reports-table tbody tr:last-child {
+            border-bottom: none;
+        }
+        /* กำหนดความกว้างของแต่ละคอลัมน์ */
+        
+        .reports-table th:nth-child(1),
+        .reports-table td:nth-child(1) {
+            width: 8%;
+            min-width: 90px;
+        }
+        
+        .reports-table th:nth-child(2),
+        .reports-table td:nth-child(2) {
+            width: 16%;
+            min-width: 140px;
+        }
+        
+        .reports-table th:nth-child(3),
+        .reports-table td:nth-child(3) {
+            width: 20%;
+            min-width: 170px;
+        }
+        
+        .reports-table th:nth-child(4),
+        .reports-table td:nth-child(4) {
+            width: 14%;
+            min-width: 120px;
+        }
+        
+        .reports-table th:nth-child(5),
+        .reports-table td:nth-child(5) {
+            width: 12%;
+            min-width: 110px;
+        }
+        
+        .reports-table th:nth-child(6),
+        .reports-table td:nth-child(6) {
+            width: 10%;
+            min-width: 90px;
+        }
+        
+        .reports-table th:nth-child(7),
+        .reports-table td:nth-child(7) {
+            width: 16%;
+            min-width: 140px;
+        }
+        
+        .reports-table th:nth-child(8),
+        .reports-table td:nth-child(8) {
+            width: 16%;
+            min-width: 140px;
+        }
+        
+        .reports-table th:nth-child(9),
+        .reports-table td:nth-child(9) {
+            width: 20%;
+            min-width: 170px;
+        }
+        
+        .reports-table th:nth-child(10),
+        .reports-table td:nth-child(10) {
+            width: 10%;
+            min-width: 90px;
+        }
+        
+        .reports-table th:nth-child(11),
+        .reports-table td:nth-child(11) {
+            width: 15%;
+            min-width: 180px;
+        }
+        /* เพิ่ม CSS สำหรับ badge */
+        
+        .badge {
+            display: inline-block;
+            padding: 0.25em 0.4em;
+            font-size: 0.75em;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+        }
+        
+        .badge.bg-info {
+            color: #fff;
+            background-color: #0dcaf0;
+        }
+        
+        .badge.bg-success {
+            color: #fff;
+            background-color: #198754;
+        }
+        
+        .receiver-name,
+        .approver-name {
+            text-align: center;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column">
+        <div class="p-3 fs-4 border-bottom"><i class="fas fa-dog me-2"></i>เจ้าหน้าที่</div>
+        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-chart-line me-2"></i>Dashboard</a>
+        <a href="{{ url_for('manage_dogs') }}" class="{% if request.endpoint == 'manage_dogs' %}active{% endif %}"><i class="fas fa-dog me-2"></i>จัดการหมา</a>
+        <a href="{{ url_for('adopted_dogs') }}" class="{% if request.endpoint == 'adopted_dogs' %}active{% endif %}"><i class="fas fa-heart me-2"></i>หมาที่รับเลี้ยงแล้ว</a>
+        <a href="{{ url_for('add_dog') }}" class="{% if request.endpoint == 'add_dog' %}active{% endif %}"><i class="fas fa-plus-circle me-2"></i>เพิ่มหมาใหม่</a>
+        <a href="{{ url_for('adoption_requests_page') }}" class="{% if request.endpoint == 'adoption_requests_page' %}active{% endif %}"><i class="fas fa-hand-holding-heart me-2"></i>คำขอรับเลี้ยง</a>
+        <a href="{{ url_for('manage_donations') }}" class="{% if request.endpoint == 'manage_donations' %}active{% endif %}"><i class="fas fa-coins me-2"></i>บริจาคที่รออนุมัติ</a>
+        <a href="{{ url_for('dog_found_reports') }}" class="{% if request.endpoint == 'dog_found_reports' %}active{% endif %}"><i class="fas fa-map-marker-alt me-2"></i>รายงานหมาพบ</a>
+        <a href="{{ url_for('manage_user_permissions') }}" class="{% if request.endpoint == 'manage_user_permissions' %}active{% endif %}"><i class="fas fa-user-shield me-2"></i>สิทธิ์ผู้ใช้</a>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Top Bar -->
+        <div class="top-bar d-flex justify-content-between align-items-center mb-4">
+            <div class="fs-5"><i class="fas fa-map-marker-alt me-2"></i>รายงานหมาพบ</div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm" style="min-width: 120px;">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-filter"></i> ฟิลเตอร์และค้นหา
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <label for="statusFilter" class="form-label">กรองตามสถานะ</label>
+                    <select class="form-control" id="statusFilter" onchange="filterReports()">
+                        <option value="">ทั้งหมด</option>
+                        <option value="รอดำเนินการ-รายงาน">รอดำเนินการ</option>
+                        <option value="รับแล้ว">รับแล้ว</option>
+                        <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="locationFilter" class="form-label">กรองตามสถานที่</label>
+                    <select class="form-control" id="locationFilter" onchange="filterReports()">
+                        <option value="">ทั้งหมด</option>
+                        <option value="มหาวิทยาลัยอุบลราชธานี">มหาวิทยาลัยอุบลราชธานี</option>
+                        <option value="หอพัก">หอพัก</option>
+                        <option value="โรงอาหาร">โรงอาหาร</option>
+                        <option value="สนามกีฬา">สนามกีฬา</option>
+                        <option value="อื่นๆ">อื่นๆ</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="searchInput" class="form-label">ค้นหาตามชื่อผู้รายงาน</label>
+                    <input type="text" class="form-control" id="searchInput" placeholder="พิมพ์ชื่อผู้รายงาน..." onkeyup="filterReports()">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button class="btn-custom w-100" onclick="clearFilters()">
+                        <i class="fas fa-refresh me-2"></i>ล้างฟิลเตอร์
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Table -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-list"></i> รายการรายงานหมาพบ
+            </div>
+
+            <div class="shadow-box">
+                <div class="table-responsive">
+                    <table class="table reports-table">
+                        <thead>
+                            <tr>
+                                <th>ลำดับ</th>
+                                <th>ชื่อผู้รายงาน</th>
+                                <th>เบอร์โทรศัพท์</th>
+                                <th>สถานที่พบ</th>
+                                <th>วันที่รายงาน</th>
+                                <th>รูปภาพหมาจร</th>
+                                <th>สถานะ</th>
+                                <th>วันที่รับ</th>
+                                <th>ผู้รับ</th>
+                                <th>เจ้าหน้าที่อนุมัติ</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody">
+                            {% for report in reports %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ report.reporter_name }}</td>
+                                <td>{{ report.reporter_phone }}</td>
+                                <td>{{ report.found_location or 'ไม่ระบุ' }}</td>
+                                <td>{{ report.found_date.strftime('%d/%m/%Y') if report.found_date else 'ไม่ระบุ' }}</td>
+                                <td>
+                                    {% if report.image %}
+                                    <img src="{{ url_for('static', filename='uploads/' ~ report.image) }}" alt="รูปหมาจร" class="dog-image" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;"> {% else %}
+                                    <span class="text-muted">ไม่มีรูป</span> {% endif %}
+                                </td>
+                                <td>
+                                    {% if report.status %} {% set status_name = report.status.name %} {% if status_name == 'pending' or status_name == 'รอดำเนินการ' or status_name == 'รอดำเนินการ-รายงาน' %}
+                                    <span class="badge-custom badge-warning">รอดำเนินการ</span> {% elif status_name == 'received' or status_name == 'รับแล้ว' %}
+                                    <span class="badge-custom badge-primary">รับแล้ว</span> {% elif status_name == 'completed' or status_name == 'เสร็จสิ้น' %}
+                                    <span class="badge-custom badge-success">เสร็จสิ้น</span> {% elif status_name == 'approved' or status_name == 'อนุมัติแล้ว' %}
+                                    <span class="badge-custom badge-primary">อนุมัติแล้ว</span> {% elif status_name == 'in_progress' or status_name == 'กำลังช่วยเหลือ' %}
+                                    <span class="badge-custom badge-secondary">กำลังช่วยเหลือ</span> {% elif status_name == 'rescue_success' or status_name == 'ช่วยเหลือสำเร็จ' %}
+                                    <span class="badge-custom badge-success">ช่วยเหลือสำเร็จ</span> {% elif status_name == 'rescue_failed' or status_name == 'ช่วยเหลือไม่สำเร็จ' %}
+                                    <span class="badge-custom badge-danger">ช่วยเหลือไม่สำเร็จ</span> {% elif status_name == 'rejected' or status_name == 'ปฏิเสธแล้ว' %}
+                                    <span class="badge-custom badge-danger">ปฏิเสธแล้ว</span> {% else %}
+                                    <span class="badge-custom badge-warning">รอดำเนินการ</span> {% endif %} {% else %}
+                                    <span class="badge-custom badge-warning">รอดำเนินการ</span> {% endif %}
+                                </td>
+                                <td>
+                                    {% if report.status and report.status.name in ['received', 'รับแล้ว', 'approved', 'อนุมัติแล้ว', 'completed', 'เสร็จสิ้น', 'rescue_success', 'ช่วยเหลือสำเร็จ'] %} {{ report.updated_at.strftime('%d/%m/%Y') if report.updated_at else '-' }} {% else %}
+                                    <span class="text-muted">-</span> {% endif %}
+                                </td>
+                                <td class="receiver-name">
+                                    {% if report.status and report.status.name in ['received', 'รับแล้ว', 'approved', 'อนุมัติแล้ว', 'completed', 'เสร็จสิ้น', 'rescue_success', 'ช่วยเหลือสำเร็จ'] %} {% if report.received_by %}
+                                    <span class="badge bg-info">{{ report.received_by.full_name or report.received_by.username or 'เจ้าหน้าที่' }}</span> {% else %}
+                                    <span class="badge bg-info">เจ้าหน้าที่</span> {% endif %} {% else %}
+                                    <span class="text-muted">-</span> {% endif %}
+                                </td>
+                                <td class="approver-name">
+                                    {% if report.status and report.status.name in ['completed', 'เสร็จสิ้น'] %} {% if report.received_by %}
+                                    <div class="d-flex flex-column align-items-center">
+                                        <span class="badge bg-success mb-1">{{ report.received_by.full_name or report.received_by.username or 'เจ้าหน้าที่' }}</span> {% if report.updated_at %}
+                                        <small class="text-muted">{{ report.updated_at.strftime('%d/%m/%Y %H:%M') }}</small> {% endif %}
+                                    </div>
+                                    {% else %}
+                                    <div class="d-flex flex-column align-items-center">
+                                        <span class="badge bg-success mb-1">เจ้าหน้าที่</span> {% if report.updated_at %}
+                                        <small class="text-muted">{{ report.updated_at.strftime('%d/%m/%Y %H:%M') }}</small> {% endif %}
+                                    </div>
+                                    {% endif %} {% else %}
+                                    <span class="text-muted">-</span> {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <a href="{{ url_for('dog_found_report_details', report_id=report.id) }}" class="btn btn-xs btn-primary" style="font-size: 10px; padding: 2px 6px; min-width: 45px;">
+                                            <i class="fas fa-eye"></i><br><small>ดู</small>
+                                        </a>
+                                        <button class="btn btn-xs btn-success receive-btn" data-report-id="{{ report.id }}" style="font-size: 10px; padding: 2px 6px; min-width: 45px;">
+                                            <i class="fas fa-check"></i><br><small>รับ</small>
+                                        </button>
+                                        <button class="btn btn-xs btn-danger complete-btn" data-report-id="{{ report.id }}" style="font-size: 10px; padding: 2px 6px; min-width: 45px;">
+                                            <i class="fas fa-times"></i><br><small>ปฏิเสธ</small>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if not reports %}
+                <div class="text-center py-5">
+                    <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">ไม่มีข้อมูลรายงานหมาพบ</h5>
+                    <p class="text-muted">ยังไม่มีข้อมูลรายงานหมาพบในระบบ</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card-box text-center">
+                    <i class="fas fa-map-marker-alt fa-2x text-main mb-3"></i>
+                    <h4 class="text-main" id="totalReports">{{ reports|length }}</h4>
+                    <p class="mb-0">รายงานทั้งหมด</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-box text-center">
+                    <i class="fas fa-clock fa-2x text-warning mb-3"></i>
+                    <h4 class="text-warning" id="pendingReports">{{ reports|selectattr('status.name', 'in', ['pending', 'รอดำเนินการ', 'รอดำเนินการ-รายงาน'])|list|length + reports|rejectattr('status')|list|length }}</h4>
+                    <p class="mb-0">รอดำเนินการ</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-box text-center">
+                    <i class="fas fa-check-circle fa-2x text-primary mb-3"></i>
+                    <h4 class="text-primary" id="receivedReports">{{ reports|selectattr('status.name', 'in', ['received', 'รับแล้ว', 'approved', 'อนุมัติแล้ว'])|list|length }}</h4>
+                    <p class="mb-0">รับแล้ว</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-box text-center">
+                    <i class="fas fa-flag-checkered fa-2x text-info mb-3"></i>
+                    <h4 class="text-info" id="completedReports">{{ reports|selectattr('status.name', 'in', ['completed', 'เสร็จสิ้น'])|list|length }}</h4>
+                    <p class="mb-0">เสร็จสิ้น</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function filterReports() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const locationFilter = document.getElementById('locationFilter').value;
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+
+            const rows = document.querySelectorAll('#reportsTableBody tr');
+
+            rows.forEach(row => {
+                const status = row.cells[6].textContent.trim();
+                const location = row.cells[3].textContent.trim();
+                const reporterName = row.cells[1].textContent.toLowerCase();
+
+                const statusMatch = !statusFilter || status === statusFilter;
+                const locationMatch = !locationFilter || location === locationFilter;
+                const searchMatch = !searchInput || reporterName.includes(searchInput);
+
+                if (statusMatch && locationMatch && searchMatch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // อัปเดตสถิติหลังจากกรอง
+            updateStatistics();
+        }
+
+        function clearFilters() {
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('locationFilter').value = '';
+            document.getElementById('searchInput').value = '';
+            filterReports();
+        }
+
+        // Event listeners for receive and complete buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            // Receive button event listeners
+            document.querySelectorAll('.receive-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const reportId = this.getAttribute('data-report-id');
+                    receiveReport(reportId);
+                });
+            });
+
+            // Reject button event listeners
+            document.querySelectorAll('.complete-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const reportId = this.getAttribute('data-report-id');
+                    rejectReport(reportId);
+                });
+            });
+
+            // ตรวจสอบ localStorage สำหรับการอัปเดตสถานะจากหน้า details
+            function checkForStatusUpdates() {
+                const updateData = localStorage.getItem('updateReportStatus');
+                if (updateData) {
+                    try {
+                        const data = JSON.parse(updateData);
+                        // ตรวจสอบว่าเป็นข้อมูลใหม่ (ไม่เกิน 5 วินาที)
+                        if (Date.now() - data.timestamp < 5000) {
+                            updateStatusInTable(data.reportId, data.status);
+                        }
+                        // ลบข้อมูลออกจาก localStorage
+                        localStorage.removeItem('updateReportStatus');
+                    } catch (error) {
+                        console.error('Error parsing update data:', error);
+                        localStorage.removeItem('updateReportStatus');
+                    }
+                }
+            }
+
+            // ตรวจสอบการอัปเดตเมื่อโหลดหน้า
+            checkForStatusUpdates();
+
+            // ตรวจสอบสถานะและซ่อนปุ่มเมื่อโหลดหน้า
+            updateButtonVisibilityOnLoad();
+
+            // ตรวจสอบการอัปเดตเมื่อ focus กลับมาที่หน้า
+            window.addEventListener('focus', checkForStatusUpdates);
+
+            // รีเฟรชหน้าเมื่อกลับมาจากหน้า details
+            window.addEventListener('pageshow', function(event) {
+                if (event.persisted) {
+                    location.reload();
+                }
+            });
+
+            // ตรวจสอบการอัปเดตจาก localStorage
+            window.addEventListener('storage', function(event) {
+                if (event.key === 'reportUpdated') {
+                    location.reload();
+                }
+            });
+
+            // ตรวจสอบการอัปเดตเมื่อโหลดหน้า
+            if (localStorage.getItem('reportUpdated')) {
+                localStorage.removeItem('reportUpdated');
+                location.reload();
+            }
+
+            // ฟัง message events จากหน้า details
+            window.addEventListener('message', function(event) {
+                if (event.data && event.data.type === 'updateReportStatus') {
+                    try {
+                        updateStatusInTable(event.data.reportId, event.data.status);
+                    } catch (error) {
+                        console.error('Error updating status in table:', error);
+                        location.reload();
+                    }
+                }
+            });
+
+            // รีเฟรชหน้าทุก 30 วินาที (ปิดการใช้งานชั่วคราว)
+            // setInterval(function() {
+            //     location.reload();
+            // }, 30000);
+        });
+
+        function receiveReport(reportId) {
+            if (confirm('คุณต้องการรับรายงานนี้หรือไม่?')) {
+                fetch(`/dashboard/dog_found_reports/${reportId}/receive`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // อัปเดตสถานะในตารางทันที
+                            updateStatusInTable(reportId, 'รับแล้ว');
+                            alert('รับรายงานเรียบร้อยแล้ว');
+                        } else {
+                            alert('เกิดข้อผิดพลาด: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการรับรายงาน');
+                    });
+            }
+        }
+
+        function rejectReport(reportId) {
+            if (confirm('คุณต้องการปฏิเสธรายงานนี้หรือไม่?')) {
+                const notes = prompt('กรุณาระบุเหตุผลในการปฏิเสธ:');
+                if (notes !== null) {
+                    console.log('Rejecting report:', reportId, 'with notes:', notes);
+
+                    fetch(`/dashboard/update_dog_found_status/${reportId}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                            },
+                            body: `status=ปฏิเสธแล้ว&admin_notes=${encodeURIComponent(notes)}`
+                        })
+                        .then(response => {
+                            console.log('Response status:', response.status);
+                            return response.json();
+                        })
+                        .then(data => {
+                            console.log('Response data:', data);
+                            if (data.success) {
+                                // อัปเดตสถานะในตารางทันที
+                                updateStatusInTable(reportId, 'ปฏิเสธแล้ว');
+                                alert('ปฏิเสธรายงานเรียบร้อยแล้ว');
+
+                                // รีเฟรชหน้า
+                                setTimeout(() => {
+                                    location.reload();
+                                }, 1000);
+                            } else {
+                                console.error('Error response:', data);
+                                alert('เกิดข้อผิดพลาด: ' + (data.error || data.message || 'ไม่ทราบสาเหตุ'));
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            alert('เกิดข้อผิดพลาดในการปฏิเสธรายงาน: ' + error.message);
+                        });
+                }
+            }
+        }
+
+        function updateStatusInTable(reportId, newStatus) {
+            // หาแถวที่ต้องการอัปเดต
+            const rows = document.querySelectorAll('#reportsTableBody tr');
+            rows.forEach(row => {
+                const buttons = row.querySelectorAll('button[data-report-id="' + reportId + '"]');
+                if (buttons.length > 0) {
+                    // อัปเดตสถานะ (คอลัมน์ที่ 7 - index 6)
+                    const statusCell = row.cells[6];
+                    if (statusCell) {
+                        let badgeClass = 'badge-info';
+                        let statusText = newStatus;
+
+                        if (newStatus === 'รับแล้ว') {
+                            badgeClass = 'badge-primary';
+                            statusText = 'รับแล้ว';
+                        } else if (newStatus === 'กำลังช่วยเหลือ') {
+                            badgeClass = 'badge-secondary';
+                        } else if (newStatus === 'เสร็จสิ้น') {
+                            badgeClass = 'badge-success';
+                            statusText = 'เสร็จสิ้น';
+                        } else if (newStatus === 'ปฏิเสธแล้ว') {
+                            badgeClass = 'badge-danger';
+                        } else if (newStatus === 'รอดำเนินการ' || newStatus === 'รอดำเนินการ-รายงาน') {
+                            badgeClass = 'badge-warning';
+                        }
+
+                        statusCell.innerHTML = `<span class="badge-custom ${badgeClass}">${statusText}</span>`;
+                    }
+
+                    // อัปเดตวันที่รับ (คอลัมน์ที่ 8 - index 7)
+                    const receivedDateCell = row.cells[7];
+                    if (receivedDateCell) {
+                        if (newStatus === 'รับแล้ว' || newStatus === 'เสร็จสิ้น') {
+                            const now = new Date();
+                            const dateStr = now.toLocaleDateString('th-TH', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric'
+                            });
+                            receivedDateCell.innerHTML = dateStr;
+                        } else {
+                            receivedDateCell.innerHTML = '<span class="text-muted">-</span>';
+                        }
+                    }
+
+                    // อัปเดตชื่อผู้รับ (คอลัมน์ที่ 9 - index 8)
+                    const receiverCell = row.cells[8];
+                    if (receiverCell) {
+                        if (newStatus === 'รับแล้ว' || newStatus === 'เสร็จสิ้น') {
+                            receiverCell.innerHTML = '<span class="badge bg-info">เจ้าหน้าที่</span>';
+                        } else {
+                            receiverCell.innerHTML = '<span class="text-muted">-</span>';
+                        }
+                    }
+
+                    // อัปเดตเจ้าหน้าที่อนุมัติ (คอลัมน์ที่ 10 - index 9)
+                    const approverCell = row.cells[9];
+                    if (approverCell) {
+                        if (newStatus === 'เสร็จสิ้น') {
+                            const now = new Date();
+                            const dateStr = now.toLocaleDateString('th-TH', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric'
+                            });
+                            const timeStr = now.toLocaleTimeString('th-TH', {
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            });
+                            approverCell.innerHTML = `
+                                <div class="d-flex flex-column align-items-center">
+                                    <span class="badge bg-success mb-1">เจ้าหน้าที่</span>
+                                    <small class="text-muted">${dateStr} ${timeStr}</small>
+                                </div>
+                            `;
+                        } else {
+                            approverCell.innerHTML = '<span class="text-muted">-</span>';
+                        }
+                    }
+
+                    // ซ่อน/แสดงปุ่มตามสถานะใหม่
+                    updateButtonVisibility(reportId, newStatus);
+                }
+            });
+
+            // อัปเดตสถิติ
+            updateStatistics();
+        }
+
+        // ฟังก์ชันอัปเดตสถิติ
+        function updateStatistics() {
+            const rows = document.querySelectorAll('#reportsTableBody tr');
+            let pendingCount = 0;
+            let approvedCount = 0;
+            let completedCount = 0;
+            let totalCount = 0;
+
+            rows.forEach(row => {
+                if (row.style.display !== 'none') {
+                    totalCount++;
+                    const statusText = row.cells[6].textContent.trim();
+
+                    if (statusText === 'รอดำเนินการ' || statusText === 'รอดำเนินการ-รายงาน') {
+                        pendingCount++;
+                    } else if (statusText === 'รับแล้ว') {
+                        approvedCount++;
+                    } else if (statusText === 'เสร็จสิ้น') {
+                        completedCount++;
+                    }
+                }
+            });
+
+            // อัปเดตตัวเลขในสถิติ
+            document.getElementById('totalReports').textContent = totalCount;
+            document.getElementById('pendingReports').textContent = pendingCount;
+            document.getElementById('receivedReports').textContent = approvedCount;
+            document.getElementById('completedReports').textContent = completedCount;
+        }
+
+        function updateButtonVisibilityOnLoad() {
+            // ตรวจสอบสถานะของทุกแถวและซ่อนปุ่มตามสถานะ
+            const rows = document.querySelectorAll('#reportsTableBody tr');
+            rows.forEach(row => {
+                const statusCell = row.cells[6]; // คอลัมน์สถานะ
+                if (statusCell) {
+                    const statusBadge = statusCell.querySelector('.badge-custom');
+                    if (statusBadge) {
+                        const statusText = statusBadge.textContent.trim();
+                        const buttons = row.querySelectorAll('button[data-report-id]');
+                        if (buttons.length > 0) {
+                            const reportId = buttons[0].getAttribute('data-report-id');
+                            updateButtonVisibility(reportId, statusText);
+
+                            // อัปเดตชื่อผู้รับ
+                            const receiverCell = row.cells[8]; // คอลัมน์ผู้รับ
+                            if (receiverCell) {
+                                if (statusText === 'รับแล้ว' || statusText === 'เสร็จสิ้น') {
+                                    receiverCell.innerHTML = '<span class="badge bg-info">เจ้าหน้าที่</span>';
+                                } else {
+                                    receiverCell.innerHTML = '<span class="text-muted">-</span>';
+                                }
+                            }
+
+                            // อัปเดตเจ้าหน้าที่อนุมัติ
+                            const approverCell = row.cells[9]; // คอลัมน์เจ้าหน้าที่อนุมัติ
+                            if (approverCell) {
+                                if (statusText === 'เสร็จสิ้น') {
+                                    // ใช้ข้อมูลจากฐานข้อมูลถ้ามี หรือใช้เวลาปัจจุบัน
+                                    const existingTime = approverCell.querySelector('.text-muted');
+                                    if (existingTime && existingTime.textContent !== '-') {
+                                        // ใช้เวลาที่มีอยู่แล้ว
+                                        approverCell.innerHTML = `
+                                            <div class="d-flex flex-column align-items-center">
+                                                <span class="badge bg-success mb-1">เจ้าหน้าที่</span>
+                                                <small class="text-muted">${existingTime.textContent}</small>
+                                            </div>
+                                        `;
+                                    } else {
+                                        // ใช้เวลาปัจจุบัน
+                                        const now = new Date();
+                                        const dateStr = now.toLocaleDateString('th-TH', {
+                                            day: '2-digit',
+                                            month: '2-digit',
+                                            year: 'numeric'
+                                        });
+                                        const timeStr = now.toLocaleTimeString('th-TH', {
+                                            hour: '2-digit',
+                                            minute: '2-digit'
+                                        });
+                                        approverCell.innerHTML = `
+                                            <div class="d-flex flex-column align-items-center">
+                                                <span class="badge bg-success mb-1">เจ้าหน้าที่</span>
+                                                <small class="text-muted">${dateStr} ${timeStr}</small>
+                                            </div>
+                                        `;
+                                    }
+                                } else {
+                                    approverCell.innerHTML = '<span class="text-muted">-</span>';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateButtonVisibility(reportId, status) {
+            // หาแถวที่ต้องการอัปเดต
+            const rows = document.querySelectorAll('#reportsTableBody tr');
+            rows.forEach(row => {
+                const buttons = row.querySelectorAll('button[data-report-id="' + reportId + '"]');
+                if (buttons.length > 0) {
+                    // หาปุ่มรับและปุ่มปฏิเสธ
+                    const receiveButton = row.querySelector('.receive-btn');
+                    const rejectButton = row.querySelector('.complete-btn');
+
+                    if (status === 'รับแล้ว' || status === 'เสร็จสิ้น') {
+                        // ซ่อนปุ่มรับและปุ่มปฏิเสธเมื่อสถานะเป็น "รับแล้ว" หรือ "เสร็จสิ้น"
+                        if (receiveButton) {
+                            receiveButton.style.display = 'none';
+                        }
+                        if (rejectButton) {
+                            rejectButton.style.display = 'none';
+                        }
+                    } else if (status === 'รอดำเนินการ' || status === 'รอดำเนินการ-รายงาน') {
+                        // แสดงปุ่มรับและปุ่มปฏิเสธเมื่อสถานะเป็น "รอดำเนินการ"
+                        if (receiveButton) {
+                            receiveButton.style.display = 'inline-block';
+                        }
+                        if (rejectButton) {
+                            rejectButton.style.display = 'inline-block';
+                        }
+                    }
+                }
+            });
+        }
+
+        function completeReport(reportId) {
+            const notes = prompt('กรุณาระบุหมายเหตุการเสร็จสิ้น:');
+            if (notes !== null) {
+                fetch(`/dashboard/update_dog_found_status/${reportId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: `status=เสร็จสิ้น&admin_notes=${encodeURIComponent(notes)}`
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // อัปเดตสถานะในตารางทันที
+                            updateStatusInTable(reportId, 'เสร็จสิ้น');
+                            alert('เสร็จสิ้นรายงานเรียบร้อยแล้ว');
+                        } else {
+                            alert('เกิดข้อผิดพลาด: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการเสร็จสิ้นรายงาน');
+                    });
+            }
+        }
+    </script>
+</body>
+
+</html>

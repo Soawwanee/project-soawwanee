@@ -1,0 +1,809 @@
+/* Performance and Optimization - ประสิทธิภาพและการปรับปรุง */
+
+
+/* CSS containment */
+
+.contain-layout {
+    contain: layout;
+}
+
+.contain-paint {
+    contain: paint;
+}
+
+.contain-size {
+    contain: size;
+}
+
+.contain-style {
+    contain: style;
+}
+
+.contain-strict {
+    contain: strict;
+}
+
+.contain-content {
+    contain: content;
+}
+
+
+/* Will-change hints */
+
+.will-change-transform {
+    will-change: transform;
+}
+
+.will-change-opacity {
+    will-change: opacity;
+}
+
+.will-change-scroll {
+    will-change: scroll-position;
+}
+
+.will-change-auto {
+    will-change: auto;
+}
+
+
+/* GPU acceleration */
+
+.gpu-accelerated {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+}
+
+
+/* Optimized animations */
+
+.animate-optimized {
+    transform: translateZ(0);
+    will-change: transform;
+}
+
+.animate-optimized:hover {
+    transform: translateZ(0) scale(1.05);
+}
+
+
+/* Efficient transitions */
+
+.transition-optimized {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    will-change: transform, opacity;
+}
+
+.transition-optimized:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+
+/* Lazy loading */
+
+.lazy-load {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.lazy-load.loaded {
+    opacity: 1;
+}
+
+
+/* Image optimization */
+
+.img-optimized {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+}
+
+.img-optimized-retina {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+}
+
+
+/* Font optimization */
+
+.font-optimized {
+    font-display: swap;
+    font-feature-settings: "kern" 1;
+    text-rendering: optimizeLegibility;
+}
+
+
+/* Layout optimization */
+
+.layout-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Paint optimization */
+
+.paint-optimized {
+    contain: paint;
+    will-change: auto;
+}
+
+
+/* Size optimization */
+
+.size-optimized {
+    contain: size;
+    will-change: auto;
+}
+
+
+/* Style optimization */
+
+.style-optimized {
+    contain: style;
+    will-change: auto;
+}
+
+
+/* Content optimization */
+
+.content-optimized {
+    contain: content;
+    will-change: auto;
+}
+
+
+/* Strict optimization */
+
+.strict-optimized {
+    contain: strict;
+    will-change: auto;
+}
+
+
+/* Performance monitoring */
+
+.performance-monitor {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 10px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 12px;
+    z-index: 9999;
+    display: none;
+}
+
+.performance-monitor.active {
+    display: block;
+}
+
+
+/* Critical CSS */
+
+.critical-css {
+    /* Critical styles that should be inlined */
+    display: block;
+}
+
+
+/* Non-critical CSS */
+
+.non-critical-css {
+    /* Non-critical styles that can be loaded asynchronously */
+    display: none;
+}
+
+
+/* Media queries optimization */
+
+@media (max-width: 768px) {
+    .mobile-optimized {
+        contain: layout;
+        will-change: auto;
+    }
+}
+
+@media (max-width: 576px) {
+    .mobile-optimized {
+        contain: strict;
+        will-change: auto;
+    }
+}
+
+
+/* Print optimization */
+
+@media print {
+    .print-optimized {
+        contain: layout;
+        will-change: auto;
+    }
+    .no-print {
+        display: none !important;
+    }
+}
+
+
+/* High DPI optimization */
+
+@media (-webkit-min-device-pixel-ratio: 2),
+(min-resolution: 192dpi) {
+    .retina-optimized {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+
+/* Reduced motion optimization */
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-optimized {
+        will-change: auto;
+        transition: none;
+        animation: none;
+    }
+}
+
+
+/* High contrast optimization */
+
+@media (prefers-contrast: high) {
+    .contrast-optimized {
+        contain: layout;
+        will-change: auto;
+    }
+}
+
+
+/* Dark mode optimization */
+
+@media (prefers-color-scheme: dark) {
+    .dark-optimized {
+        contain: layout;
+        will-change: auto;
+    }
+}
+
+
+/* Container queries optimization */
+
+@container (max-width: 300px) {
+    .container-optimized {
+        contain: layout;
+        will-change: auto;
+    }
+}
+
+
+/* Grid optimization */
+
+.grid-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Flexbox optimization */
+
+.flex-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Table optimization */
+
+.table-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Form optimization */
+
+.form-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Button optimization */
+
+.btn-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Card optimization */
+
+.card-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Modal optimization */
+
+.modal-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Toast optimization */
+
+.toast-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Tooltip optimization */
+
+.tooltip-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Popover optimization */
+
+.popover-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Loading optimization */
+
+.loading-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Error optimization */
+
+.error-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Success optimization */
+
+.success-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Warning optimization */
+
+.warning-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Info optimization */
+
+.info-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Primary optimization */
+
+.primary-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Secondary optimization */
+
+.secondary-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Light optimization */
+
+.light-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Dark optimization */
+
+.dark-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Muted optimization */
+
+.muted-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* White optimization */
+
+.white-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Black optimization */
+
+.black-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Responsive optimization */
+
+.responsive-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Mobile optimization */
+
+.mobile-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Desktop optimization */
+
+.desktop-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Tablet optimization */
+
+.tablet-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Phone optimization */
+
+.phone-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Landscape optimization */
+
+.landscape-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Portrait optimization */
+
+.portrait-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Touch optimization */
+
+.touch-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Mouse optimization */
+
+.mouse-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Keyboard optimization */
+
+.keyboard-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Screen reader optimization */
+
+.screen-reader-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* High contrast optimization */
+
+.high-contrast-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Reduced motion optimization */
+
+.reduced-motion-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Color blind optimization */
+
+.color-blind-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Print optimization */
+
+.print-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Screen optimization */
+
+.screen-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Projection optimization */
+
+.projection-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* TV optimization */
+
+.tv-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Handheld optimization */
+
+.handheld-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Braille optimization */
+
+.braille-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Embossed optimization */
+
+.embossed-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Aural optimization */
+
+.aural-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* All optimization */
+
+.all-optimized {
+    contain: strict;
+    will-change: auto;
+}
+
+
+/* Layout optimization */
+
+.layout-optimized {
+    contain: layout;
+    will-change: auto;
+}
+
+
+/* Paint optimization */
+
+.paint-optimized {
+    contain: paint;
+    will-change: auto;
+}
+
+
+/* Size optimization */
+
+.size-optimized {
+    contain: size;
+    will-change: auto;
+}
+
+
+/* Style optimization */
+
+.style-optimized {
+    contain: style;
+    will-change: auto;
+}
+
+
+/* Content optimization */
+
+.content-optimized {
+    contain: content;
+    will-change: auto;
+}
+
+
+/* Strict optimization */
+
+.strict-optimized {
+    contain: strict;
+    will-change: auto;
+}
+
+
+/* Performance monitoring */
+
+.performance-monitor {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 10px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 12px;
+    z-index: 9999;
+    display: none;
+}
+
+.performance-monitor.active {
+    display: block;
+}
+
+
+/* Critical CSS */
+
+.critical-css {
+    /* Critical styles that should be inlined */
+    display: block;
+}
+
+
+/* Non-critical CSS */
+
+.non-critical-css {
+    /* Non-critical styles that can be loaded asynchronously */
+    display: none;
+}
+
+
+/* Media queries optimization */
+
+@media (max-width: 768px) {
+    .mobile-optimized {
+        contain: layout;
+        will-change: auto;
+    }
+}
+
+@media (max-width: 576px) {
+    .mobile-optimized {
+        contain: strict;
+        will-change: auto;
+    }
+}
+
+
+/* Print optimization */
+
+@media print {
+    .print-optimized {
+        contain: layout;
+        will-change: auto;
+    }
+    .no-print {
+        display: none !important;
+    }
+}
+
+
+/* High DPI optimization */
+
+@media (-webkit-min-device-pixel-ratio: 2),
+(min-resolution: 192dpi) {
+    .retina-optimized {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+
+/* Reduced motion optimization */
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-optimized {
+        will-change: auto;
+        transition: none;
+        animation: none;
+    }
+}
+
+
+/* High contrast optimization */
+
+@media (prefers-contrast: high) {
+    .contrast-optimized {
+        contain: layout;
+        will-change: auto;
+    }
+}
+
+
+/* Dark mode optimization */
+
+@media (prefers-color-scheme: dark) {
+    .dark-optimized {
+        contain: layout;
+        will-change: auto;
+    }
+}
+
+
+/* Container queries optimization */
+
+@container (max-width: 300px) {
+    .container-optimized {
+        contain: layout;
+        will-change: auto;
+    }
+}

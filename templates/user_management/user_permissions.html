@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>จัดการสิทธิ์ผู้ใช้ | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/common-ui.css') }}" rel="stylesheet">
+    <style>
+        /* Page-specific styles only */
+        
+        body {
+            background-color: var(--bg-primary);
+            font-family: "Kanit", sans-serif;
+        }
+        
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background-color: var(--sidebar-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 15px 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: #154a96;
+            color: #ffc107;
+        }
+        
+        .content {
+            margin-left: 240px;
+            padding: 30px;
+        }
+        
+        .top-bar {
+            background-color: var(--sidebar-color);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 0px !important;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            width: calc(100vw - 240px);
+            margin-left: -30px;
+            margin-right: -30px;
+            margin-top: -30px;
+            padding-left: 60px;
+            padding-right: 60px;
+        }
+        
+        .user-table {
+            table-layout: fixed;
+            width: 100%;
+            min-width: 1200px;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #dee2e6;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: var(--main-color);
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: var(--main-color-dark);
+        }
+        
+        .user-table th {
+            background: var(--main-color);
+            color: var(--white);
+            border: 2px solid var(--sidebar-color);
+            font-weight: 600;
+            padding: 12px 8px;
+            text-align: center;
+            border-radius: 0px !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 120px;
+            text-overflow: ellipsis;
+            font-size: 0.85rem;
+        }
+        
+        .user-table td {
+            vertical-align: middle;
+            padding: 12px 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border: 2px solid #dee2e6;
+            font-size: 0.9rem;
+            text-align: center;
+            max-width: 200px;
+        }
+        
+        .user-table tr:hover {
+            background-color: rgba(5, 44, 101, 0.05);
+        }
+        
+        .user-table tbody tr {
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .user-table tbody tr:last-child {
+            border-bottom: none;
+        }
+        
+        .user-table th:nth-child(1),
+        .user-table td:nth-child(1) {
+            width: 8%;
+            min-width: 60px;
+        }
+        
+        .user-table th:nth-child(2),
+        .user-table td:nth-child(2) {
+            width: 15%;
+            min-width: 120px;
+        }
+        
+        .user-table th:nth-child(3),
+        .user-table td:nth-child(3) {
+            width: 15%;
+            min-width: 120px;
+        }
+        
+        .user-table th:nth-child(4),
+        .user-table td:nth-child(4) {
+            width: 20%;
+            min-width: 150px;
+        }
+        
+        .user-table th:nth-child(5),
+        .user-table td:nth-child(5) {
+            width: 15%;
+            min-width: 120px;
+        }
+        
+        .user-table th:nth-child(6),
+        .user-table td:nth-child(6) {
+            width: 12%;
+            min-width: 100px;
+        }
+        
+        .user-table th:nth-child(7),
+        .user-table td:nth-child(7) {
+            width: 15%;
+            min-width: 150px;
+        }
+        
+        .user-table td:last-child {
+            white-space: normal;
+            text-align: center;
+        }
+        
+        .user-table td:last-child .btn {
+            margin: 1px;
+            min-width: 70px;
+            font-size: 0.65rem !important;
+            padding: 0.15rem 0.3rem !important;
+        }
+        
+        .btn-xs {
+            padding: 0.2rem 0.4rem;
+            font-size: 0.65rem;
+            line-height: 1.2;
+            border-radius: 0.25rem;
+            white-space: nowrap;
+            min-width: 60px;
+        }
+        
+        .btn-xs i {
+            font-size: 0.6rem;
+        }
+        
+        .user-table td:last-child .d-flex {
+            flex-wrap: nowrap;
+            gap: 2px !important;
+            justify-content: center;
+        }
+        
+        .user-table td:last-child {
+            white-space: normal;
+            text-align: center;
+            padding: 8px 4px !important;
+            position: relative;
+            overflow: visible;
+        }
+        
+        .user-table td:last-child .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            min-width: 200px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #dee2e6;
+            border-radius: 0px !important;
+        }
+        
+        .user-table td:last-child .dropdown-menu.show {
+            display: block;
+        }
+        
+        .btn-info {
+            background-color: var(--primary-blue-light);
+            border: none;
+            color: var(--sidebar-color);
+        }
+        
+        .btn-info:hover {
+            background-color: var(--bg-secondary);
+        }
+        
+        .btn-warning {
+            background-color: var(--secondary-orange);
+            color: #212529;
+            border: none;
+        }
+        
+        .btn-warning:hover {
+            background-color: var(--secondary-orange-dark);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            border: none;
+        }
+        
+        .btn-danger:hover {
+            background-color: #bb2d3b;
+        }
+        
+        .card-title {
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+        /* Override Bootstrap border-radius */
+        
+        .card,
+        .card-header,
+        .card-body {
+            border-radius: 0px !important;
+        }
+        
+        .btn {
+            border-radius: 0px !important;
+        }
+        
+        .alert {
+            border-radius: 0px !important;
+        }
+        
+        .shadow-sm {
+            border-radius: 0px !important;
+        }
+        /* Override any other Bootstrap elements */
+        
+        .container,
+        .row,
+        .col-md-3,
+        .col-md-6,
+        .col-12 {
+            border-radius: 0px !important;
+        }
+        /* Ensure dropdown visibility */
+        
+        .content-section {
+            overflow: visible !important;
+        }
+        
+        .content {
+            overflow: visible !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column">
+        <div class="p-3 fs-4 border-bottom"><i class="fas fa-dog me-2"></i>เจ้าหน้าที่</div>
+        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-chart-line me-2"></i>Dashboard</a>
+        <a href="{{ url_for('manage_dogs') }}" class="{% if request.endpoint == 'manage_dogs' %}active{% endif %}"><i class="fas fa-dog me-2"></i>จัดการหมา</a>
+        <a href="{{ url_for('adopted_dogs') }}" class="{% if request.endpoint == 'adopted_dogs' %}active{% endif %}"><i class="fas fa-heart me-2"></i>หมาที่รับเลี้ยงแล้ว</a>
+        <a href="{{ url_for('add_dog') }}" class="{% if request.endpoint == 'add_dog' %}active{% endif %}"><i class="fas fa-plus-circle me-2"></i>เพิ่มหมาใหม่</a>
+        <a href="{{ url_for('adoption_requests_page') }}" class="{% if request.endpoint == 'adoption_requests_page' %}active{% endif %}"><i class="fas fa-hand-holding-heart me-2"></i>คำขอรับเลี้ยง</a>
+        <a href="{{ url_for('manage_donations') }}" class="{% if request.endpoint == 'manage_donations' %}active{% endif %}"><i class="fas fa-coins me-2"></i>บริจาคที่รออนุมัติ</a>
+        <a href="{{ url_for('dog_found_reports') }}" class="{% if request.endpoint == 'dog_found_reports' %}active{% endif %}"><i class="fas fa-map-marker-alt me-2"></i>รายงานหมาพบ</a>
+        <a href="{{ url_for('manage_user_permissions') }}" class="{% if request.endpoint == 'manage_user_permissions' %}active{% endif %}"><i class="fas fa-user-shield me-2"></i>สิทธิ์ผู้ใช้</a>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Top Bar -->
+        <div class="top-bar d-flex justify-content-between align-items-center mb-4">
+            <div class="fs-5"><i class="fas fa-user-shield me-2"></i>สิทธิ์ผู้ใช้</div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm" style="min-width: 120px;">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </a>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %}
+        <div class="position-fixed" style="top: 30%; left: 50%; transform: translate(-50%, -50%); z-index: 9999; min-width: 300px;">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category=='error' else category }} alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert" style="font-size:1.1rem; border-radius: 0px !important;">
+                {% if category == 'success' %}
+                <i class="fas fa-check-circle me-2 text-success"></i> {% elif category == 'error' %}
+                <i class="fas fa-times-circle me-2 text-danger"></i> {% elif category == 'warning' %}
+                <i class="fas fa-exclamation-triangle me-2 text-warning"></i> {% else %}
+                <i class="fas fa-info-circle me-2 text-info"></i> {% endif %}
+                <div>{{ message }}</div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+
+        <!-- Main Content -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-users"></i> รายการผู้ใช้ในระบบ
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover user-table">
+                    <thead>
+                        <tr>
+                            <th>ลำดับ</th>
+                            <th>ชื่อ-นามสกุล</th>
+                            <th>ชื่อผู้ใช้</th>
+                            <th>อีเมล</th>
+                            <th>สถานะ</th>
+                            <th>สิทธิ์</th>
+                            <th>การจัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ user.full_name or '-' }}</td>
+                            <td>{{ user.username or '-' }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                {% if user.status %} {% set status_name = user.status.name %} {% if status_name in ['pending', 'รออนุมัติ'] %}
+                                <div class="d-flex flex-column gap-1">
+                                    <span class="badge bg-warning text-dark">รออนุมัติ</span>
+                                    <div class="d-flex justify-content-center gap-1">
+                                        {% if user and user.id %}
+                                        <form method="POST" action="{{ url_for('change_permission', user_id=user.id) }}" style="display: inline;">
+                                            <button type="submit" name="action" value="approve" class="btn btn-xs btn-success" onclick="return confirm('คุณแน่ใจที่จะอนุมัติผู้ใช้นี้?');">
+                                                        <i class="fas fa-check me-1"></i>อนุมัติ
+                                                    </button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('change_permission', user_id=user.id) }}" style="display: inline;">
+                                            <button type="submit" name="action" value="reject" class="btn btn-xs btn-danger" onclick="return confirm('คุณแน่ใจที่จะปฏิเสธผู้ใช้นี้?');">
+                                                        <i class="fas fa-times me-1"></i>ปฏิเสธ
+                                                    </button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% elif status_name in ['approved', 'อนุมัติแล้ว'] %}
+                                <span class="badge bg-success">อนุมัติแล้ว</span> {% elif status_name in ['rejected', 'ปฏิเสธแล้ว'] %}
+                                <span class="badge bg-danger">ปฏิเสธแล้ว</span> {% else %}
+                                <span class="badge bg-secondary">{{ status_name }}</span> {% endif %} {% else %}
+                                <span class="badge bg-secondary">ไม่ระบุ</span> {% endif %}
+                            </td>
+                            <td>
+                                {% if user.role %} {% set role_name = user.role.name %} {% if role_name == 'officer' %}
+                                <span class="badge bg-warning">เจ้าหน้าที่</span> {% elif role_name == 'member' %}
+                                <span class="badge bg-success">สมาชิก</span> {% else %}
+                                <span class="badge bg-secondary">{{ role_name }}</span> {% endif %} {% else %}
+                                <span class="badge bg-secondary">ไม่ระบุ</span> {% endif %}
+                            </td>
+                            <td style="white-space: nowrap;">
+                                <div class="d-flex gap-1 justify-content-center">
+                                    {% if user.username != 'admin' %}
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-info dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 0.65rem; padding: 0.15rem 0.3rem; min-width: 70px;">
+                                            <i class="fas fa-cog me-1"></i>จัดการ
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            {% if user.status and (user.status.name == 'approved' or user.status.name == 'อนุมัติแล้ว') %}
+                                            <!-- ป้องกันการเปลี่ยน role ของตัวเอง -->
+                                            {% if user and user.id and user.id != session.get('user_id') %}
+                                            <li>
+                                                <form method="POST" action="{{ url_for('change_permission', user_id=user.id) }}" style="display: inline;">
+                                                    <button type="submit" name="role" value="member" class="dropdown-item" onclick="return confirm('เปลี่ยนสิทธิ์เป็น สมาชิก?');">
+                                                        <i class="fas fa-user-plus text-success me-2"></i>เปลี่ยนเป็น สมาชิก
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            <!-- จำกัดสิทธิ์: เฉพาะเจ้าหน้าที่เท่านั้นที่สามารถเปลี่ยนเป็นเจ้าหน้าที่ได้ -->
+                                            {% if session.get('role') == 'officer' %}
+                                            <li>
+                                                <form method="POST" action="{{ url_for('change_permission', user_id=user.id) }}" style="display: inline;">
+                                                    <button type="submit" name="role" value="officer" class="dropdown-item" onclick="return confirm('เปลี่ยนสิทธิ์เป็น เจ้าหน้าที่?');">
+                                                        <i class="fas fa-user-shield text-warning me-2"></i>เปลี่ยนเป็น เจ้าหน้าที่
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            {% endif %} {% else %}
+                                            <li>
+                                                <span class="dropdown-item-text text-muted">
+                                                    <i class="fas fa-info-circle me-2"></i>ไม่สามารถเปลี่ยนสิทธิ์ของตัวเองได้
+                                                </span>
+                                            </li>
+                                            {% endif %}
+                                            <li>
+                                                <hr class="dropdown-divider">
+                                            </li>
+                                            {% endif %} {% if user and user.id %}
+                                            <li>
+                                                <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" style="display: inline;">
+                                                    <button type="submit" class="dropdown-item text-danger" onclick="return confirm('คุณแน่ใจที่จะลบผู้ใช้นี้? การดำเนินการนี้ไม่สามารถยกเลิกได้');">
+                                                        <i class="fas fa-trash me-2"></i>ลบผู้ใช้
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted">Admin</span> {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">ยังไม่มีข้อมูลผู้ใช้</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <script>
+            // Auto-dismiss flash messages after 2 seconds
+            document.addEventListener('DOMContentLoaded', function() {
+                // Auto-dismiss flash messages
+                const flashMessages = document.querySelectorAll('.alert');
+                flashMessages.forEach(function(message) {
+                    setTimeout(function() {
+                        if (message.parentNode) {
+                            message.parentNode.removeChild(message);
+                        }
+                    }, 2000); // 2 seconds
+                });
+            });
+        </script>
+</body>
+
+</html>

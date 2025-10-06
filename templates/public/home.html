@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>โฮงเกือหมา | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(180deg, #eaf6fd 80%, #fff 100%);
+            color: #03418a;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        .background-paw {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.12;
+        }
+        
+        .background-paw i {
+            position: absolute;
+        }
+        
+        .background-paw i:nth-child(1) {
+            left: 5vw;
+            top: 10vh;
+        }
+        
+        .background-paw i:nth-child(2) {
+            right: 10vw;
+            top: 20vh;
+        }
+        
+        .background-paw i:nth-child(3) {
+            left: 15vw;
+            bottom: 30vh;
+        }
+        
+        .background-paw i:nth-child(4) {
+            right: 5vw;
+            bottom: 15vh;
+        }
+        
+        .background-paw i:nth-child(5) {
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .navbar {
+            background: #03418a;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 0px;
+        }
+        
+        .navbar-brand {
+            font-size: 1.8rem !important;
+            font-weight: 800;
+            padding: 0.5rem 0;
+        }
+        
+        .navbar-nav .nav-link {
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 0.75rem 1.2rem !important;
+            margin: 0 0.2rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-nav .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 0px;
+            padding: 0.5rem 0;
+        }
+        
+        .dropdown-item {
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+            transform: translateX(5px);
+        }
+        
+        .navbar .nav-link,
+        .navbar-brand {
+            color: #fff !important;
+        }
+        
+        .navbar .nav-link.active,
+        .navbar .nav-link:hover {
+            color: #a9c1f7 !important;
+        }
+        
+        .hero-section {
+            width: 100vw;
+            height: 100vh;
+            color: #fff;
+            padding: 0;
+            margin: 0;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .hero-section .carousel {
+            height: 100vh;
+        }
+        
+        .hero-section .carousel-item {
+            height: 100vh;
+        }
+        
+        .hero-slide-1 {
+            background-image: url('{{ url_for("static", filename="images/Screenshot  1.jpg") }}');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .hero-slide-2 {
+            background-image: url('{{ url_for("static", filename="uploads/IMG_8433.jpg") }}');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .hero-slide-3 {
+            background-image: url('{{ url_for("static", filename="uploads/IMG_8435.jpg") }}');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .hero-section img {
+            max-width: 120px;
+            margin-bottom: 20px;
+        }
+        
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #fff;
+            text-align: center;
+        }
+        
+        .hero-content {
+            z-index: 2;
+            position: relative;
+        }
+        
+        .hero-content h1 {
+            font-size: 3.5rem;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7);
+            color: #FFFFFF;
+            font-weight: 900;
+        }
+        
+        .hero-content p {
+            font-size: 1.3rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            max-width: 700px;
+            margin: 0 auto;
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+        
+        .hero-buttons .btn {
+            font-size: 1.2rem;
+            padding: 15px 35px;
+            border-radius: 0px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        
+        .hero-buttons .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+        }
+        
+        .hero-buttons .btn:active {
+            transform: translateY(-2px);
+        }
+        /* Global button styling - unified design for all buttons */
+        
+        .btn {
+            border-radius: 0px !important;
+            font-weight: 600 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 1px !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+            border: none !important;
+            padding: 12px 30px !important;
+            font-size: 1rem !important;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px) !important;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3) !important;
+        }
+        
+        .btn:active {
+            transform: translateY(-1px) !important;
+        }
+        /* Primary button - Orange theme */
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #ff8c00, #ff6b35) !important;
+            color: white !important;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #ff6b35, #ff8c00) !important;
+            color: white !important;
+        }
+        /* Success button - Green theme */
+        
+        .btn-success {
+            background: linear-gradient(45deg, #28a745, #20c997) !important;
+            color: white !important;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(45deg, #20c997, #28a745) !important;
+            color: white !important;
+        }
+        /* Info button - Blue theme */
+        
+        .btn-info {
+            background: linear-gradient(45deg, #17a2b8, #6f42c1) !important;
+            color: white !important;
+        }
+        
+        .btn-info:hover {
+            background: linear-gradient(45deg, #6f42c1, #17a2b8) !important;
+            color: white !important;
+        }
+        /* Secondary button - Gray theme */
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #6c757d, #495057) !important;
+            color: white !important;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(45deg, #495057, #6c757d) !important;
+            color: white !important;
+        }
+        /* Large buttons */
+        
+        .btn-lg {
+            padding: 18px 40px !important;
+            font-size: 1.1rem !important;
+            font-weight: 700 !important;
+        }
+        /* Small buttons */
+        
+        .btn-sm {
+            padding: 8px 20px !important;
+            font-size: 0.9rem !important;
+        }
+        /* Global card styling - remove border radius for all cards */
+        
+        .card,
+        .container,
+        div[style*="border-radius"] {
+            border-radius: 0px !important;
+        }
+        
+        .feature-card {
+            border: none;
+            border-radius: 0px;
+            background: #FAF0CA;
+            box-shadow: 0 4px 24px rgba(13, 59, 102, 0.10);
+            padding: 32px 0 32px 0;
+            position: relative;
+        }
+        
+        .feature-card .card-img {
+            background: #e3f0fa;
+            border-radius: 0px;
+            box-shadow: 0 2px 12px rgba(13, 59, 102, 0.08);
+            padding: 12px;
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            margin-bottom: 18px;
+        }
+        
+        .feature-card .card-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #0D3B66;
+            margin-bottom: 8px;
+        }
+        
+        .feature-card .card-text {
+            font-size: 1.08rem;
+            color: #0D3B66;
+            margin-bottom: 18px;
+        }
+        
+        .feature-card .card-btn {
+            background: #e3f0fa;
+            color: #0D3B66;
+            border: none;
+            border-radius: 0px;
+            font-weight: bold;
+            padding: 10px 28px;
+            box-shadow: 0 2px 8px rgba(13, 59, 102, 0.08);
+            transition: background 0.2s;
+        }
+        
+        .feature-card .card-btn:hover {
+            background: #b3d1f7;
+            color: #0D3B66;
+        }
+        
+        .donor-table th {
+            background: #052c65;
+            color: #fff;
+        }
+        
+        .footer {
+            background: #03418a;
+            color: #fff;
+            padding: 1rem 0;
+            margin-top: 40px;
+        }
+        
+        .footer .nav-link {
+            color: white !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 0px;
+            transition: all 0.3s ease;
+        }
+        
+        .footer .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .footer .navbar-brand {
+            color: white !important;
+            font-size: 1.6rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-paw">
+        <i class="fas fa-paw fa-7x" style="color:#b3d1f7;"></i>
+        <i class="fas fa-paw fa-4x ms-4" style="color:#b3d1f7;"></i>
+        <i class="fas fa-paw fa-5x ms-2" style="color:#b3d1f7;"></i>
+        <i class="fas fa-paw fa-3x ms-3" style="color:#b3d1f7;"></i>
+        <i class="fas fa-paw fa-6x ms-1" style="color:#b3d1f7;"></i>
+    </div>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm mb-0">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="{{ url_for('home') }}" style="font-size:1.6rem;">โฮงเกือหมา ม.อุบล</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link active" href="{{ url_for('home') }}"><i class="fas fa-home me-1"></i>หน้าแรก</a></li>
+
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}"><i class="fas fa-info-circle me-1"></i>เกี่ยวกับเรา</a></li>
+
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('dogs_list') }}"><i class="fas fa-dog me-1"></i>ดูหมาทั้งหมด</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('donation_form') }}"><i class="fas fa-gift me-1"></i>ร่วมบริจาค</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('dog_search') }}"><i class="fas fa-search me-1"></i>ค้นหาหมาจร</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('dog_found_report') }}"><i class="fas fa-map-marker-alt me-1"></i>รายงานพบหมาจร</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('contact') }}"><i class="fas fa-envelope me-1"></i>ติดต่อเรา</a></li>
+
+                    <!-- User Menu -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user me-1"></i>บัญชี
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% if session['user_id'] %}
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="fas fa-user-circle me-2"></i>โปรไฟล์</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('my_donations') }}"><i class="fas fa-history me-2"></i>ประวัติการบริจาค</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('my_adoptions') }}"><i class="fas fa-paw me-2"></i>ประวัติการรับเลี้ยง</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>ออกจากระบบ</a></li>
+                            {% else %}
+                            <li><a class="dropdown-item" href="{{ url_for('login') }}"><i class="fas fa-sign-in-alt me-2"></i>เข้าสู่ระบบ</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('register') }}"><i class="fas fa-user-plus me-2"></i>สมัครสมาชิก</a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %}
+    <div class="position-fixed" style="top: 30%; left: 50%; transform: translate(-50%, -50%); z-index: 9999; min-width: 300px;">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category=='error' else category }} alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert" style="font-size:1.1rem; border-radius: 14px;">
+            {% if category == 'success' %}
+            <i class="fas fa-check-circle me-2 text-success"></i> {% elif category == 'error' %}
+            <i class="fas fa-times-circle me-2 text-danger"></i> {% elif category == 'warning' %}
+            <i class="fas fa-exclamation-triangle me-2 text-warning"></i> {% else %}
+            <i class="fas fa-info-circle me-2 text-info"></i> {% endif %}
+            <div>{{ message }}</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %} {% endwith %}
+
+    <!-- Hero Section -->
+    <section class="hero-section mb-0">
+        <div class="position-relative h-100 hero-slide-1">
+            <div class="hero-overlay">
+                <div class="hero-content">
+                    <h1 class="display-1 fw-bold mb-4">โฮงเกือหมา ม.อุบล</h1>
+                    <p class="lead mb-4">ช่วยเหลือหมาจรและให้โอกาสใหม่ในการมีบ้านที่อบอุ่น</p>
+                    <div class="hero-buttons">
+                        {% if session['user_id'] %}
+                        <a href="{{ url_for('logout') }}" class="btn btn-danger btn-lg mb-3 me-3">
+                            <i class="fas fa-sign-out-alt me-2"></i>ออกจากระบบ
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg mb-3 me-3">
+                            <i class="fas fa-sign-in-alt me-2"></i>เข้าสู่ระบบ
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('dog_found_report') }}" class="btn btn-warning btn-lg mb-3">
+                            <i class="fas fa-map-marker-alt me-2"></i>รายงานพบหมาจร
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <div class="container my-5">
+        <div class="row gy-4 justify-content-center">
+            <!-- Block 1: ให้โอกาสใหม่ -->
+            <div class="col-lg-6">
+                <div class="d-flex flex-column justify-content-center" style="background: linear-gradient(135deg, #03418a 0%, #052c65 100%); border-radius: 0px; box-shadow: 0 8px 32px rgba(0,0,0,0.15); height: 300px; padding: 40px;">
+                    <h2 class="fw-bold mb-3" style="font-size: 2.2rem; color: #ffffff; line-height: 1.2;">ให้โอกาสใหม่ในการมีบ้าน</h2>
+                    <p class="mb-4" style="font-size: 1.1rem; color: #f0f0f0; line-height: 1.6;">จินตนาการถึงการให้โอกาสหมาจรที่รอคอยบ้านที่อบอุ่น การรับเลี้ยงไม่เพียงช่วยให้พวกเขาได้กินอาหารที่ดี แต่ยังช่วยยืดอายุขัยและลดปัญหาสุขภาพต่างๆ</p>
+                    <div class="mt-auto">
+                        <a href="{{ url_for('dogs_list') }}" class="btn" style="background-color: #ffffff; color: #03418a; font-weight: 600; border: none;">
+                            <i class="fas fa-dog me-2"></i>ดูหมาทั้งหมด
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <!-- Block 2: ร่วมบริจาค -->
+            <div class="col-lg-6">
+                <div class="d-flex flex-column justify-content-center" style="background: #ffffff; border: 2px solid #03418a; border-radius: 0px; box-shadow: 0 8px 32px rgba(0,0,0,0.15); height: 300px; padding: 40px;">
+                    <h2 class="fw-bold mb-3" style="font-size: 2.2rem; color: #03418a; line-height: 1.2;">บริจาค</h2>
+                    <p class="mb-4" style="font-size: 1.1rem; color: #052c65; line-height: 1.6;">การบริจาคของคุณช่วยสนับสนุนค่าอาหาร ค่ารักษาพยาบาล และการดูแลหมาจรที่เราดูแลอยู่ ทุกบาททุกสตางค์มีความหมายต่อชีวิตของพวกเขา</p>
+                    <div class="mt-auto">
+                        <a href="{{ url_for('donation_form') }}" class="btn" style="background-color: #03418a; color: #ffffff; font-weight: 600; border: none;">
+                            <i class="fas fa-heart me-2"></i>บริจาคตอนนี้
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- พันธกิจของเรา -->
+    <div class="container my-5" style="background: #eaf6fd; border-radius: 0px; padding: 48px 0; position: relative;">
+        <!-- Paw icon background -->
+        <div style="position:absolute;top:32px;right:12%;opacity:0.18;z-index:0;">
+            <i class="fas fa-paw fa-5x" style="color:#b3d1f7;"></i>
+            <i class="fas fa-paw fa-3x ms-4" style="color:#b3d1f7;"></i>
+            <i class="fas fa-paw fa-2x ms-2" style="color:#b3d1f7;"></i>
+        </div>
+        <div class="row align-items-center justify-content-center" style="z-index:1;position:relative;">
+            <div class="col-lg-5 d-flex flex-column align-items-center">
+                <div style="width:400px;height:400px;">
+                    <img src="{{ url_for('static', filename='images/what we do1.jpg') }}" class="rounded shadow border border-4 border-white" alt="dog1" style="width:100%;height:100%;object-fit:cover;">
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="ps-lg-5 pt-4 pt-lg-0">
+
+                    <h2 class="fw-bold mb-3" style="font-size:2.5rem;color:#222;">สิ่งที่เราทำ</h2>
+                    <p class="mb-3" style="font-size:1.15rem;color:#222;line-height:1.7;">โฮงเกือหมา มหาวิทยาลัยอุบลราชธานี เป็นศูนย์ดูแลสุนัขและแมวจรจัดที่ให้ความช่วยเหลือทั้งด้านอาหาร ที่พัก และการรักษาพยาบาลสำหรับสัตว์ที่ไม่มีเจ้าของ ทีมงานของโฮงเกือหมาจะดูแลสุขภาพสัตว์ด้วยการฉีดวัคซีน ทำหมัน และให้การรักษาเมื่อป่วย
+                        นอกจากนี้ยังช่วยหาบ้านใหม่ให้กับสัตว์ที่พร้อมจะรับเลี้ยง
+                    </p>
+                    <p class="mb-0" style="font-size:1.15rem;color:#222;line-height:1.7;">ผู้ที่มีจิตศรัทธาสามารถร่วมสนับสนุนได้หลายวิธี เช่น บริจาคอาหาร ขนม หรือสิ่งของจำเป็น มอบทุนทรัพย์เพื่อช่วยเหลือในการดูแลรักษา หรือเข้าร่วมกิจกรรมเพื่อหาบ้านใหม่ให้สัตว์ ทุกความช่วยเหลือของคุณล้วนสร้างความสุขและความปลอดภัยให้กับสุนัขและแมวจรจัด
+                        ทำให้พวกเขามีชีวิตที่ดีขึ้นและมีโอกาสได้บ้านที่อบอุ่น
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- กิจกรรมลอยกระทง "อิ่มใจ น้องได้อิ่มท้อง" -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <!-- บล็อกที่ 1: โปสเตอร์ขอบคุณ -->
+            <div class="col-lg-4 mb-4">
+                <div style="padding: 30px; text-align: center;">
+
+
+                    <!-- กิจกรรมทำปอกคอเพื่อน้องหมา -->
+                    <div style="margin-bottom: 30px;">
+                        <!-- รูปภาพกิจกรรมทำปอกคอ -->
+                        <div style="margin-bottom: 25px;">
+                            <img src="{{ url_for('static', filename='images/home dog2.jpg') }}" alt="กิจกรรมทำปอกคอเพื่อน้องหมา" style="width: 100%; height: 200px; object-fit: contain; margin-bottom: 15px;">
+                            <div style="display: flex; gap: 10px;">
+                                <img src="{{ url_for('static', filename='images/home dog2.2.jpg') }}" alt="กิจกรรมทำปอกคอเพื่อน้องหมา" style="width: 48%; height: 200px; object-fit: contain;">
+                                <img src="{{ url_for('static', filename='images/home dog2.3.jpg') }}" alt="กิจกรรมทำปอกคอเพื่อน้องหมา" style="width: 48%; height: 200px; object-fit: contain;">
+                            </div>
+                        </div>
+
+                        <h4 style="font-size: 1.8rem; font-weight: bold; color: #333; margin-bottom: 15px; text-align: center;">กิจกรรมทำปอกคอเพื่อน้องหมา</h4>
+
+                        <div style="font-size: 0.95rem; color: #555; line-height: 1.6; margin-bottom: 20px; text-align: left;">
+                            <p style="margin-bottom: 15px;">ในโครงการ "เตรียมความพร้อมสู่มหาวิทยาลัยที่เป็น มิตรต่อสิ่งแวดล้อม" 🌎</p>
+                            <p style="margin-bottom: 15px;">จัดขึ้นเมื่อวันที่ 30 สิงหาคม 2568 ณ ห้อง Esan Zone Co-working space และมีผู้เข้าร่วมกิจกรรมกว่า 60 คน ซึ่งบรรลุเป้าหมายที่ตั้งไว้</p>
+                            <p style="margin-bottom: 15px;">น้องๆหมารอใส่ปลอกคอใหม่กันแทบไม่ไหวแล้ววว🛁 ขอบคุณน้องๆทุกคนที่มาร่วมกันสร้างความสุขในวันนี้ และหวังว่าผลงานน่ารักๆ เหล่านี้จะถูกต่อยอดไปสู่การสร้างรายได้และความสุขที่ยั่งยืนค่ะ 🌱🐾</p>
+                            <p style="margin-bottom: 15px;">ขอขอบพระคุณ ผศ.ดร.นิภาวรรณ พองพรหม และผศ.ดร.อรนุช ปวงสุข ที่ปรึกษาชมรมโฮงเกือหมา ตลอดจนสำนักงานพัฒนานักศึกษา มหาวิทยาลัยอุบลราชธานี ที่ทำให้เกิดโครงการและกิจกรรมดีๆแบบนี้ขึ้นมาค่ะ 🙇🏻‍♀️🐾</p>
+                        </div>
+                    </div>
+
+
+
+                </div>
+            </div>
+
+            <!-- บล็อกที่ 2: ผู้บริจาคที่เดินทางมาร่วมทำบุญส่วนตัว -->
+            <div class="col-lg-4 mb-4">
+                <div style="padding: 30px; text-align: center;">
+                    <!-- รูปภาพด้านบน -->
+                    <div style="margin-bottom: 25px;">
+                        <img src="{{ url_for('static', filename='images/blog2.jpg') }}" alt="ผู้บริจาคที่เดินทางมาร่วมทำบุญส่วนตัว" style="width: 100%; height: 200px; object-fit: contain;">
+                    </div>
+
+                    <!-- หัวข้อใต้รูปภาพ -->
+                    <h4 style="font-size: 1.8rem; font-weight: bold; color: #333; margin-bottom: 15px;">ผู้บริจาคที่เดินทางมาร่วมทำบุญส่วนตัว</h4>
+
+                    <!-- ข้อความด้านล่าง -->
+                    <div style="font-size: 0.95rem; color: #555; line-height: 1.6; margin-bottom: 20px; text-align: left;">
+                        <p style="margin-bottom: 15px;">ผู้มีจิตศรัทธาสามารถเดินทางมาร่วมทำบุญที่ โฮงเกือหมา มหาวิทยาลัยอุบลราชธานี ได้ตลอด โดยสามารถนำอาหาร ขนม หรือสิ่งของจำเป็นสำหรับสุนัขและแมวจร มามอบเพื่อช่วยเหลือการดูแลน้อง ๆ หรือหากสะดวกสามารถมอบทุนทรัพย์เพื่อสนับสนุนค่าใช้จ่ายในการดูแลและรักษา</p>
+                        <p style="margin-bottom: 15px;">รวมทั้งยังสามารถเข้าร่วมกิจกรรมจิตอาสา ไม่ว่าจะเป็นการให้อาหาร ทำความสะอาด หรือเล่นกับน้อง ๆ เพื่อเติมเต็มความสุขและสร้างความอบอุ่นให้กับพวกเขา ทั้งนี้ทางโครงการมีเจ้าหน้าที่และอาสาสมัครคอยอำนวยความสะดวกตลอดเวลา</p>
+                        <p style="margin-bottom: 15px;">จึงขอเชิญชวนทุกท่านมาร่วมเป็นส่วนหนึ่งในการสร้างบ้านที่อบอุ่นและโอกาสใหม่ให้น้องหมา–น้องแมวไปด้วยกัน 🐶🐱💙</p>
+                    </div>
+
+                    <!-- รูปภาพเพิ่มเติม -->
+                    <div style="margin-top: 25px;">
+                        <div style="display: flex; gap: 10px;">
+                            <div style="flex: 1;">
+                                <img src="{{ url_for('static', filename='images/blod2.4.jpg') }}" alt="กิจกรรมที่โฮงเกือหมา" style="width: 100%; height: 200px; object-fit: cover;">
+                            </div>
+                            <div style="flex: 1;">
+                                <img src="{{ url_for('static', filename='images/blog2.5.jpg') }}" alt="การดูแลน้องหมาที่โฮงเกือหมา" style="width: 100%; height: 200px; object-fit: cover;">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- บล็อกที่ 3: ข้อมูลการเยี่ยม -->
+            <div class="col-lg-4 mb-4">
+                <div style="padding: 30px; text-align: center;">
+                    <!-- รูปภาพด้านบน -->
+                    <div style="margin-bottom: 25px;">
+                        <img src="{{ url_for('static', filename='images/Screenshot 2025-08-22 115604.png') }}" alt="เข้าเยี่ยมชมโฮงเกือหมา" style="width: 100%; height: 200px; object-fit: contain;">
+                    </div>
+
+                    <!-- ข้อความด้านล่าง -->
+                    <div class="text-center mb-4">
+                        <h3 style="font-size: 1.8rem; font-weight: bold; color: #333; margin-bottom: 10px;">เข้าเยี่ยมชมโฮงเกือหมา มหาวิทยาลัยอุบลราชธานี</h3>
+                        <p style="font-size: 1.1rem; color: #666; margin-bottom: 15px;">สาขาปากเกร็ด สาขาบางเลน</p>
+                    </div>
+
+                    <div style="font-size: 0.95rem; color: #555; line-height: 1.6; margin-bottom: 25px; text-align: left;">
+                        <p style="margin-bottom: 15px;">เปิดต้อนรับทุกท่านที่สนใจเข้าเยี่ยมชมพื้นที่ดูแลน้องหมา–น้องแมวจร ท่านจะได้สัมผัสบรรยากาศการทำงานจริงของเจ้าหน้าที่และอาสาสมัคร พร้อมทั้งมีโอกาสให้อาหาร เล่น และเรียนรู้วิธีการดูแลสัตว์จรอย่างใกล้ชิด</p>
+
+                        <p style="margin-bottom: 15px;">📌 การเยี่ยมชมไม่เพียงแต่เป็นการสร้างรอยยิ้มให้น้อง ๆ แต่ยังเป็นการส่งต่อกำลังใจให้กับผู้ดูแล และเป็นแรงบันดาลใจในการร่วมทำบุญหรือเป็นอาสาสมัครในอนาคตด้วย</p>
+
+                        <p style="margin-bottom: 15px;"><strong>เวลาทำการ:</strong><br> จันทร์ - ศุกร์ เวลา 09.00 - 17.00 น.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ติดตามเราได้ที่ Section -->
+    <section class="py-5" style="padding-top: 15px !important; padding-bottom: 30px !important; min-height: 15vh; display: flex; align-items: center;">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <div class="mb-4">
+                        <h2 class="display-5 fw-bold mb-3">คุณสามารถติดตามและติดต่อเราได้ที่</h2>
+                    </div>
+
+                    <div class="text-center">
+                        <h3 class="h4 fw-bold mb-4">โฮงเกือหมา ม.อุบล - ช่วยเหลือหมาจรและให้โอกาสใหม่</h3>
+
+                        <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                            <a href="https://www.facebook.com/people/%E0%B9%82%E0%B8%AE%E0%B8%87%E0%B9%80%E0%B8%81%E0%B8%B7%E0%B8%AD%E0%B8%AB%E0%B8%A1%E0%B8%B2-%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A7%E0%B8%B4%E0%B8%97%E0%B8%A2%E0%B8%B2%E0%B8%A5%E0%B8%B1%E0%B8%A2%E0%B8%AD%E0%B8%B8%E0%B8%9A%E0%B8%A5%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5/100076316526329/"
+                                target="_blank" class="btn btn-primary btn-lg">
+                                <i class="fab fa-facebook-f me-2"></i>Facebook
+                            </a>
+                            <a href="tel:0891234567" class="btn btn-success btn-lg">
+                                <i class="fas fa-phone me-2"></i>โทร 089-123-4567
+                            </a>
+                            <a href="mailto:info@dogcare.com" class="btn btn-info btn-lg">
+                                <i class="fas fa-envelope me-2"></i>อีเมล info@dogcare.com
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" style="background-color: #03418a; color: white; padding: 1rem 0; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); border-radius: 0px;">
+        <div class="container-fluid px-4">
+            <div class="d-flex justify-content-center align-items-center">
+                <!-- Footer Menu -->
+                <div class="d-flex align-items-center">
+                    <ul class="navbar-nav d-flex flex-row gap-4 mb-0">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('home') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-home me-1"></i>หน้าแรก
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('dogs_list') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-dog me-1"></i>ดูหมาทั้งหมด
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('donation_form') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-gift me-1"></i>ร่วมบริจาค
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('dog_search') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-search me-1"></i>ค้นหาหมาจร
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('dog_found_report') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-map-marker-alt me-1"></i>รายงานพบหมาจร
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('contact') }}" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-envelope me-1"></i>ติดต่อเรา
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="color: white; font-weight: 500; padding: 0.5rem 1rem; border-radius: 0px; transition: all 0.3s ease;">
+                                <i class="fas fa-globe me-1"></i>เปลี่ยนภาษา
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="changeLanguage('th')"><i class="fas fa-flag me-2"></i>ไทย</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="changeLanguage('en')"><i class="fas fa-flag me-2"></i>English</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="changeLanguage('zh')"><i class="fas fa-flag me-2"></i>中文</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Copyright -->
+            <div class="row mt-3 pt-3" style="border-top: 1px solid rgba(255,255,255,0.2);">
+                <div class="col-12 text-center">
+                    <p class="mb-0" style="color: #ccc; font-size: 0.9rem;">© 2025 โฮงเกือหมา ม.อุบล | พัฒนาโดย ทีมงานของคุณ</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Auto-dismiss flash messages after 2 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-dismiss flash messages
+            const flashMessages = document.querySelectorAll('.alert');
+            flashMessages.forEach(function(message) {
+                setTimeout(function() {
+                    if (message.parentNode) {
+                        message.parentNode.removeChild(message);
+                    }
+                }, 2000); // 2 seconds
+            });
+            const newsletterBtn = document.querySelector('.input-group .btn');
+            const emailInput = document.querySelector('.input-group input[type="email"]');
+
+            if (newsletterBtn && emailInput) {
+                newsletterBtn.addEventListener('click', function() {
+                    const email = emailInput.value.trim();
+                    if (email) {
+                        alert('ขอบคุณสำหรับการสมัครรับข่าวสาร! เราจะส่งอีเมลอัปเดตให้คุณ');
+                        emailInput.value = '';
+                    } else {
+                        alert('กรุณากรอกอีเมลของคุณ');
+                    }
+                });
+            }
+
+            // Add action for social media links
+            const socialLinks = document.querySelectorAll('a[href="#"]');
+            socialLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const text = this.textContent || this.querySelector('i').className;
+                    if (text.includes('instagram')) {
+                        window.open('https://www.instagram.com/dogcare_ubon', '_blank');
+                    } else if (text.includes('line')) {
+                        window.open('https://line.me/ti/p/@dogcare_ubon', '_blank');
+                    }
+                });
+            });
+
+            // Add enhanced action for "ดูหมาทั้งหมด" buttons
+            const dogListButtons = document.querySelectorAll('a[href*="dogs_list"]');
+            dogListButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    // Add loading effect
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>กำลังโหลด...';
+                    this.style.pointerEvents = 'none';
+
+                    // Simulate loading time
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.style.pointerEvents = 'auto';
+
+                        // Add success message
+                        const successMsg = document.createElement('div');
+                        successMsg.className = 'alert alert-success position-fixed';
+                        successMsg.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+                        successMsg.innerHTML = '<i class="fas fa-check-circle me-2"></i>กำลังนำคุณไปยังรายการหมาจร...';
+                        document.body.appendChild(successMsg);
+
+                        // Remove message after 3 seconds
+                        setTimeout(() => {
+                            if (successMsg.parentNode) {
+                                successMsg.parentNode.removeChild(successMsg);
+                            }
+                        }, 3000);
+                    }, 1000);
+                });
+            });
+
+            // Add hover effects for all buttons
+            const allButtons = document.querySelectorAll('.btn');
+            allButtons.forEach(button => {
+                button.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.05)';
+                    this.style.transition = 'all 0.3s ease';
+                });
+
+                button.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+
+            // Language change function
+            window.changeLanguage = function(lang) {
+                // Store selected language in localStorage
+                localStorage.setItem('selectedLanguage', lang);
+
+                // Show success message
+                const successMsg = document.createElement('div');
+                successMsg.className = 'alert alert-success position-fixed';
+                successMsg.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+
+                let message = '';
+                switch (lang) {
+                    case 'th':
+                        message = 'เปลี่ยนภาษาเป็นไทยแล้ว';
+                        break;
+                    case 'en':
+                        message = 'Language changed to English';
+                        break;
+                    case 'zh':
+                        message = '语言已更改为中文';
+                        break;
+                }
+
+                successMsg.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}`;
+                document.body.appendChild(successMsg);
+
+                // Remove message after 3 seconds
+                setTimeout(() => {
+                    if (successMsg.parentNode) {
+                        successMsg.parentNode.removeChild(successMsg);
+                    }
+                }, 3000);
+
+                // Here you can add actual language change logic
+                // For now, just show the message
+                console.log('Language changed to:', lang);
+            };
+        });
+    </script>
+</body>
+
+</html>

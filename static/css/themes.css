@@ -1,0 +1,545 @@
+/* Themes and Colors - ธีมและสี */
+
+
+/* Default Theme (Light) */
+
+:root {
+    /* Primary Colors */
+    --primary-blue: #03418a;
+    --primary-blue-light: #f0f2f5;
+    --primary-blue-dark: #021a3a;
+    /* Secondary Colors */
+    --secondary-orange: #ffc107;
+    --secondary-orange-light: #fff3cd;
+    --secondary-orange-dark: #e0a800;
+    /* Neutral Colors */
+    --white: #ffffff;
+    --light-gray: #f8f9fa;
+    --medium-gray: #6c757d;
+    --dark-gray: #343a40;
+    --black: #000000;
+    /* Status Colors */
+    --success: #28a745;
+    --success-light: #d4edda;
+    --success-dark: #1e7e34;
+    --warning: #ffc107;
+    --warning-light: #fff3cd;
+    --warning-dark: #e0a800;
+    --danger: #dc3545;
+    --danger-light: #f8d7da;
+    --danger-dark: #c82333;
+    --info: #17a2b8;
+    --info-light: #d1ecf1;
+    --info-dark: #138496;
+    /* Background Colors */
+    --bg-primary: #d8e6f8;
+    --bg-secondary: #e9ecef;
+    --bg-light: #f8f9fa;
+    --bg-dark: #343a40;
+    /* Text Colors */
+    --text-primary: #052c65;
+    --text-secondary: #6c757d;
+    --text-muted: #868e96;
+    --text-light: #adb5bd;
+    --text-white: #ffffff;
+    /* Border Colors */
+    --border-light: #dee2e6;
+    --border-medium: #adb5bd;
+    --border-dark: #6c757d;
+    /* Shadow Colors */
+    --shadow-light: rgba(0, 0, 0, 0.1);
+    --shadow-medium: rgba(0, 0, 0, 0.15);
+    --shadow-dark: rgba(0, 0, 0, 0.2);
+    /* Gradient Colors */
+    --gradient-primary: linear-gradient(135deg, #03418a 0%, #021a3a 100%);
+    --gradient-secondary: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+    --gradient-success: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+    --gradient-danger: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    --gradient-info: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+}
+
+
+/* Blue Theme */
+
+.theme-blue {
+    --primary-blue: #007bff;
+    --primary-blue-light: #e3f2fd;
+    --primary-blue-dark: #0056b3;
+    --secondary-orange: #6c757d;
+    --secondary-orange-light: #f8f9fa;
+    --secondary-orange-dark: #495057;
+    --bg-primary: #e3f2fd;
+    --text-primary: #0056b3;
+}
+
+
+/* Green Theme */
+
+.theme-green {
+    --primary-blue: #28a745;
+    --primary-blue-light: #d4edda;
+    --primary-blue-dark: #1e7e34;
+    --secondary-orange: #ffc107;
+    --secondary-orange-light: #fff3cd;
+    --secondary-orange-dark: #e0a800;
+    --bg-primary: #d4edda;
+    --text-primary: #1e7e34;
+}
+
+
+/* Purple Theme */
+
+.theme-purple {
+    --primary-blue: #6f42c1;
+    --primary-blue-light: #e2d9f3;
+    --primary-blue-dark: #5a32a3;
+    --secondary-orange: #fd7e14;
+    --secondary-orange-light: #ffeaa7;
+    --secondary-orange-dark: #e8590c;
+    --bg-primary: #e2d9f3;
+    --text-primary: #5a32a3;
+}
+
+
+/* Red Theme */
+
+.theme-red {
+    --primary-blue: #dc3545;
+    --primary-blue-light: #f8d7da;
+    --primary-blue-dark: #c82333;
+    --secondary-orange: #ffc107;
+    --secondary-orange-light: #fff3cd;
+    --secondary-orange-dark: #e0a800;
+    --bg-primary: #f8d7da;
+    --text-primary: #c82333;
+}
+
+
+/* Orange Theme */
+
+.theme-orange {
+    --primary-blue: #fd7e14;
+    --primary-blue-light: #ffeaa7;
+    --primary-blue-dark: #e8590c;
+    --secondary-orange: #6c757d;
+    --secondary-orange-light: #f8f9fa;
+    --secondary-orange-dark: #495057;
+    --bg-primary: #ffeaa7;
+    --text-primary: #e8590c;
+}
+
+
+/* Teal Theme */
+
+.theme-teal {
+    --primary-blue: #20c997;
+    --primary-blue-light: #d1ecf1;
+    --primary-blue-dark: #17a2b8;
+    --secondary-orange: #ffc107;
+    --secondary-orange-light: #fff3cd;
+    --secondary-orange-dark: #e0a800;
+    --bg-primary: #d1ecf1;
+    --text-primary: #17a2b8;
+}
+
+
+/* Pink Theme */
+
+.theme-pink {
+    --primary-blue: #e83e8c;
+    --primary-blue-light: #f8d7da;
+    --primary-blue-dark: #c2185b;
+    --secondary-orange: #ffc107;
+    --secondary-orange-light: #fff3cd;
+    --secondary-orange-dark: #e0a800;
+    --bg-primary: #f8d7da;
+    --text-primary: #c2185b;
+}
+
+
+/* Indigo Theme */
+
+.theme-indigo {
+    --primary-blue: #6610f2;
+    --primary-blue-light: #e2d9f3;
+    --primary-blue-dark: #5a32a3;
+    --secondary-orange: #ffc107;
+    --secondary-orange-light: #fff3cd;
+    --secondary-orange-dark: #e0a800;
+    --bg-primary: #e2d9f3;
+    --text-primary: #5a32a3;
+}
+
+
+/* Color utility classes */
+
+.text-primary {
+    color: var(--primary-blue) !important;
+}
+
+.text-secondary {
+    color: var(--secondary-orange) !important;
+}
+
+.text-success {
+    color: var(--success) !important;
+}
+
+.text-warning {
+    color: var(--warning) !important;
+}
+
+.text-danger {
+    color: var(--danger) !important;
+}
+
+.text-info {
+    color: var(--info) !important;
+}
+
+.text-light {
+    color: var(--text-light) !important;
+}
+
+.text-dark {
+    color: var(--dark-gray) !important;
+}
+
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+.text-white {
+    color: var(--white) !important;
+}
+
+.bg-primary {
+    background-color: var(--primary-blue) !important;
+}
+
+.bg-secondary {
+    background-color: var(--secondary-orange) !important;
+}
+
+.bg-success {
+    background-color: var(--success) !important;
+}
+
+.bg-warning {
+    background-color: var(--warning) !important;
+}
+
+.bg-danger {
+    background-color: var(--danger) !important;
+}
+
+.bg-info {
+    background-color: var(--info) !important;
+}
+
+.bg-light {
+    background-color: var(--light-gray) !important;
+}
+
+.bg-dark {
+    background-color: var(--dark-gray) !important;
+}
+
+.bg-white {
+    background-color: var(--white) !important;
+}
+
+.border-primary {
+    border-color: var(--primary-blue) !important;
+}
+
+.border-secondary {
+    border-color: var(--secondary-orange) !important;
+}
+
+.border-success {
+    border-color: var(--success) !important;
+}
+
+.border-warning {
+    border-color: var(--warning) !important;
+}
+
+.border-danger {
+    border-color: var(--danger) !important;
+}
+
+.border-info {
+    border-color: var(--info) !important;
+}
+
+.border-light {
+    border-color: var(--border-light) !important;
+}
+
+.border-dark {
+    border-color: var(--border-dark) !important;
+}
+
+
+/* Gradient backgrounds */
+
+.bg-gradient-primary {
+    background: var(--gradient-primary) !important;
+}
+
+.bg-gradient-secondary {
+    background: var(--gradient-secondary) !important;
+}
+
+.bg-gradient-success {
+    background: var(--gradient-success) !important;
+}
+
+.bg-gradient-danger {
+    background: var(--gradient-danger) !important;
+}
+
+.bg-gradient-info {
+    background: var(--gradient-info) !important;
+}
+
+
+/* Theme switcher */
+
+.theme-switcher {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 0.5rem;
+    box-shadow: 0 4px 12px var(--shadow-light);
+}
+
+.theme-switcher button {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    margin: 0.25rem;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.theme-switcher button:hover {
+    transform: scale(1.1);
+}
+
+.theme-switcher button.active {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 2px var(--primary-blue);
+}
+
+
+/* Theme colors for switcher */
+
+.theme-switcher .theme-default {
+    background: linear-gradient(45deg, #03418a, #ffc107);
+}
+
+.theme-switcher .theme-blue {
+    background: linear-gradient(45deg, #007bff, #6c757d);
+}
+
+.theme-switcher .theme-green {
+    background: linear-gradient(45deg, #28a745, #ffc107);
+}
+
+.theme-switcher .theme-purple {
+    background: linear-gradient(45deg, #6f42c1, #fd7e14);
+}
+
+.theme-switcher .theme-red {
+    background: linear-gradient(45deg, #dc3545, #ffc107);
+}
+
+.theme-switcher .theme-orange {
+    background: linear-gradient(45deg, #fd7e14, #6c757d);
+}
+
+.theme-switcher .theme-teal {
+    background: linear-gradient(45deg, #20c997, #ffc107);
+}
+
+.theme-switcher .theme-pink {
+    background: linear-gradient(45deg, #e83e8c, #ffc107);
+}
+
+.theme-switcher .theme-indigo {
+    background: linear-gradient(45deg, #6610f2, #ffc107);
+}
+
+
+/* Color palette display */
+
+.color-palette {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+}
+
+.color-swatch {
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 2px 8px var(--shadow-light);
+}
+
+.color-swatch.primary {
+    background: var(--primary-blue);
+}
+
+.color-swatch.secondary {
+    background: var(--secondary-orange);
+    color: var(--dark-gray);
+}
+
+.color-swatch.success {
+    background: var(--success);
+}
+
+.color-swatch.warning {
+    background: var(--warning);
+    color: var(--dark-gray);
+}
+
+.color-swatch.danger {
+    background: var(--danger);
+}
+
+.color-swatch.info {
+    background: var(--info);
+}
+
+.color-swatch.light {
+    background: var(--light-gray);
+    color: var(--dark-gray);
+}
+
+.color-swatch.dark {
+    background: var(--dark-gray);
+}
+
+
+/* Status indicators */
+
+.status-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+}
+
+.status-indicator.online {
+    background-color: var(--success);
+    box-shadow: 0 0 0 2px var(--success-light);
+}
+
+.status-indicator.offline {
+    background-color: var(--danger);
+    box-shadow: 0 0 0 2px var(--danger-light);
+}
+
+.status-indicator.away {
+    background-color: var(--warning);
+    box-shadow: 0 0 0 2px var(--warning-light);
+}
+
+.status-indicator.busy {
+    background-color: var(--info);
+    box-shadow: 0 0 0 2px var(--info-light);
+}
+
+
+/* Color contrast utilities */
+
+.high-contrast {
+    --primary-blue: #000080;
+    --secondary-orange: #ff8c00;
+    --text-primary: #000000;
+    --text-secondary: #333333;
+    --white: #ffffff;
+    --black: #000000;
+    --bg-primary: #ffffff;
+    --bg-secondary: #f0f0f0;
+}
+
+
+/* Accessibility color utilities */
+
+.color-blind-friendly {
+    --success: #2e8b57;
+    --warning: #ff8c00;
+    --danger: #dc143c;
+    --info: #4682b4;
+}
+
+
+/* Print-friendly colors */
+
+@media print {
+    .theme-switcher {
+        display: none !important;
+    }
+    .color-palette {
+        display: none !important;
+    }
+    /* Ensure good contrast for print */
+    .text-primary,
+    .text-secondary,
+    .text-success,
+    .text-warning,
+    .text-danger,
+    .text-info {
+        color: black !important;
+    }
+    .bg-primary,
+    .bg-secondary,
+    .bg-success,
+    .bg-warning,
+    .bg-danger,
+    .bg-info {
+        background: white !important;
+        border: 1px solid black !important;
+    }
+}
+
+
+/* Dark mode theme support */
+
+@media (prefers-color-scheme: dark) {
+    .theme-switcher {
+        background: var(--bg-secondary);
+        border-color: var(--border-medium);
+    }
+    .color-swatch {
+        box-shadow: 0 2px 8px var(--shadow-dark);
+    }
+}
+
+
+/* Reduced motion support */
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-switcher button {
+        transition: none;
+    }
+    .theme-switcher button:hover {
+        transform: none;
+    }
+    .theme-switcher button.active {
+        transform: none;
+    }
+}

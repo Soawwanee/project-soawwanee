@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สมัครสมาชิก | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+         :root {
+            --primary-color: #1a3c72;
+            --primary-hover: #144a8f;
+            --background-color: #f0f4fb;
+            --text-color: #1a1a1a;
+            --input-border: #ccd6f6;
+            --button-gradient-start: #4a90e2;
+            --button-gradient-end: #357abd;
+            --button-hover: #2e5aa7;
+        }
+        
+        body {
+            background-color: var(--background-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: #fff;
+            max-width: 380px;
+            width: 100%;
+            padding: 36px 32px;
+            border-radius: 0px !important;
+            box-shadow: 0 12px 24px rgba(26, 60, 114, 0.15);
+            border: 1px solid var(--input-border);
+        }
+        
+        .form-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: 0.03em;
+        }
+        
+        .form-subtitle {
+            font-size: 1rem;
+            color: #556a9a;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        
+        .form-floating {
+            margin-bottom: 20px;
+        }
+        
+        .form-control {
+            padding: 14px 16px;
+            font-size: 1rem;
+            border-radius: 0px !important;
+            border: 1.8px solid var(--input-border);
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(74, 144, 226, 0.6);
+            outline: none;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 0px !important;
+            background: linear-gradient(135deg, var(--button-gradient-start), var(--button-gradient-end));
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 6px 12px rgba(74, 144, 226, 0.45);
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+        
+        .btn-login:hover {
+            background-color: var(--button-hover);
+            transform: scale(1.04);
+        }
+        
+        .form-check-label {
+            font-size: 0.95rem;
+            color: var(--text-color);
+        }
+        
+        .alert {
+            border-radius: 0px !important;
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 0.95rem;
+        }
+        
+        .register-link a {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .register-link a:hover {
+            color: var(--button-hover);
+            text-decoration: underline;
+        }
+        
+        .back-home {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            background: #fff;
+            color: var(--primary-color);
+            padding: 8px 14px;
+            border-radius: 0px !important;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.25s, color 0.25s;
+            z-index: 1000;
+        }
+        
+        .back-home:hover {
+            background-color: var(--primary-color);
+            color: #fff;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 600px) {
+            .login-card {
+                padding: 28px 20px;
+                max-width: 95vw;
+            }
+            .form-title {
+                font-size: 1.6rem;
+            }
+            .form-subtitle {
+                font-size: 0.9rem;
+            }
+        }
+        /* Override Bootstrap border-radius */
+        
+        .btn {
+            border-radius: 0px !important;
+        }
+        
+        .form-control:focus {
+            border-radius: 0px !important;
+        }
+        
+        .form-check-input {
+            border-radius: 0px !important;
+        }
+        
+        .form-floating>.form-control {
+            border-radius: 0px !important;
+        }
+        
+        .form-floating>.form-control:focus {
+            border-radius: 0px !important;
+        }
+        /* Override any other Bootstrap elements */
+        
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="date"],
+        input[type="file"],
+        textarea,
+        select {
+            border-radius: 0px !important;
+        }
+        
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        input[type="email"]:focus,
+        input[type="tel"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        input[type="file"]:focus,
+        textarea:focus,
+        select:focus {
+            border-radius: 0px !important;
+        }
+        
+        textarea {
+            border-radius: 0px !important;
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        input[type="file"] {
+            border-radius: 0px !important;
+            padding: 0.75rem 1rem;
+        }
+        
+        .form-floating>textarea {
+            height: auto;
+            min-height: 80px;
+        }
+        
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #6c757d;
+        }
+        
+        .btn-login:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="position-relative" style="width:100vw; min-height:100vh; display:flex; align-items:center; justify-content:center;">
+        <a href="{{ url_for('home') }}" class="back-home">
+            <i class="fas fa-arrow-left me-2"></i>กลับหน้าหลัก
+        </a>
+        <div class="login-card">
+            <div class="form-title">สมัครสมาชิก</div>
+            <div class="form-subtitle">สร้างบัญชีใหม่เพื่อเริ่มต้นใช้งาน</div>
+            {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %} {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+                {{ message }}
+            </div>
+            {% endfor %} {% endif %} {% endwith %}
+            <form method="POST" action="{{ url_for('register') }}">
+                <div class="form-floating">
+                    <input type="text" class="form-control" id="name" name="name" placeholder="ชื่อ-นามสกุล" required>
+                    <label for="name">
+                        <i class="fas fa-user me-2"></i>ชื่อ-นามสกุล
+                    </label>
+                </div>
+                <div class="form-floating">
+                    <input type="text" class="form-control" id="username" name="username" placeholder="ชื่อผู้ใช้" required>
+                    <label for="username">
+                        <i class="fas fa-at me-2"></i>ชื่อผู้ใช้
+                    </label>
+                </div>
+                <div class="form-floating">
+                    <input type="email" class="form-control" id="email" name="email" placeholder="อีเมล" required>
+                    <label for="email">
+                        <i class="fas fa-envelope me-2"></i>อีเมล
+                    </label>
+                </div>
+                <div class="form-floating">
+                    <input type="tel" class="form-control" id="phone" name="phone" placeholder="เบอร์โทรศัพท์" required>
+                    <label for="phone">
+                        <i class="fas fa-phone me-2"></i>เบอร์โทรศัพท์
+                    </label>
+                </div>
+                <div class="form-floating">
+                    <textarea class="form-control" id="address" name="address" placeholder="ที่อยู่" rows="3" required></textarea>
+                    <label for="address">
+                        <i class="fas fa-map-marker-alt me-2"></i>ที่อยู่
+                    </label>
+                </div>
+                <div class="form-floating">
+                    <input type="file" class="form-control" id="profile_image" name="profile_image" accept="image/*">
+                    <label for="profile_image">
+                        <i class="fas fa-camera me-2"></i>รูปโปรไฟล์ (ไม่บังคับ)
+                    </label>
+                </div>
+                <div class="form-floating">
+                    <input type="password" class="form-control" id="password" name="password" placeholder="รหัสผ่าน" required>
+                    <label for="password">
+                        <i class="fas fa-lock me-2"></i>รหัสผ่าน
+                    </label>
+                </div>
+                <div class="form-floating">
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="ยืนยันรหัสผ่าน" required>
+                    <label for="confirm_password">
+                        <i class="fas fa-lock me-2"></i>ยืนยันรหัสผ่าน
+                    </label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="agree" name="agree" required>
+                    <label class="form-check-label" for="agree">
+                        ฉันยอมรับ <a href="#" class="text-primary">เงื่อนไขการใช้งาน</a> และ <a href="#" class="text-primary">นโยบายความเป็นส่วนตัว</a>
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-login" id="submitBtn" disabled>
+                    <i class="fas fa-user-plus me-2"></i>สมัครสมาชิก
+                </button>
+            </form>
+            <div class="register-link">
+                <p>มีบัญชีอยู่แล้ว? <a href="{{ url_for('login') }}">เข้าสู่ระบบ</a></p>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ฟังก์ชันตรวจสอบรูปแบบอีเมล
+        function isValidEmail(email) {
+            const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            return emailPattern.test(email);
+        }
+
+        // ฟังก์ชันตรวจสอบข้อมูลทั้งหมด
+        function validateForm() {
+            const name = document.getElementById('name').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            const agree = document.getElementById('agree').checked;
+
+            // ตรวจสอบข้อมูลที่จำเป็น
+            if (!name || !username || !email || !phone || !address || !password || !confirmPassword || !agree) {
+                return false;
+            }
+
+            // ตรวจสอบรูปแบบอีเมล
+            if (!isValidEmail(email)) {
+                return false;
+            }
+
+            // ตรวจสอบรหัสผ่านตรงกัน
+            if (password !== confirmPassword) {
+                return false;
+            }
+
+            return true;
+        }
+
+        // ฟังก์ชันอัปเดตสถานะปุ่ม
+        function updateSubmitButton() {
+            const submitBtn = document.getElementById('submitBtn');
+            const isValid = validateForm();
+
+            if (isValid) {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                submitBtn.style.cursor = 'pointer';
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.6';
+                submitBtn.style.cursor = 'not-allowed';
+            }
+        }
+
+        // เพิ่ม event listeners สำหรับทุก input
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = ['name', 'username', 'email', 'phone', 'address', 'password', 'confirm_password', 'agree'];
+
+            inputs.forEach(function(inputId) {
+                const element = document.getElementById(inputId);
+                if (element) {
+                    element.addEventListener('input', updateSubmitButton);
+                    element.addEventListener('change', updateSubmitButton);
+                }
+            });
+
+            // ตรวจสอบสถานะเริ่มต้น
+            updateSubmitButton();
+        });
+
+        // ฟังก์ชันแสดงข้อความแจ้งเตือนแบบ real-time
+        function showValidationMessage(fieldId, message, isValid) {
+            const field = document.getElementById(fieldId);
+            let messageDiv = document.getElementById(fieldId + '_message');
+
+            if (!messageDiv) {
+                messageDiv = document.createElement('div');
+                messageDiv.id = fieldId + '_message';
+                messageDiv.style.fontSize = '0.8rem';
+                messageDiv.style.marginTop = '5px';
+                field.parentNode.appendChild(messageDiv);
+            }
+
+            if (isValid) {
+                messageDiv.textContent = '';
+                messageDiv.style.color = '#28a745';
+                field.style.borderColor = '#28a745';
+            } else {
+                messageDiv.textContent = message;
+                messageDiv.style.color = '#dc3545';
+                field.style.borderColor = '#dc3545';
+            }
+        }
+
+        // ตรวจสอบอีเมลแบบ real-time
+        document.getElementById('email').addEventListener('blur', function() {
+            const email = this.value.trim();
+            if (email && !isValidEmail(email)) {
+                showValidationMessage('email', 'รูปแบบอีเมลไม่ถูกต้อง', false);
+            } else if (email) {
+                showValidationMessage('email', 'รูปแบบอีเมลถูกต้อง', true);
+            }
+        });
+
+        // ตรวจสอบรหัสผ่านตรงกันแบบ real-time
+        document.getElementById('confirm_password').addEventListener('input', function() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = this.value;
+
+            if (confirmPassword && password !== confirmPassword) {
+                showValidationMessage('confirm_password', 'รหัสยังไม่ตรงกัน', false);
+            } else if (confirmPassword && password === confirmPassword) {
+                showValidationMessage('confirm_password', 'รหัสผ่านตรงกัน', true);
+            }
+        });
+    </script>
+</body>
+
+</html>

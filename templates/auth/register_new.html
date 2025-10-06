@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สมัครสมาชิก | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+         :root {
+            --primary-color: #1a3c72;
+            --primary-hover: #144a8f;
+            --background-color: #f0f4fb;
+            --text-color: #1a1a1a;
+            --input-border: #ccd6f6;
+            --button-gradient-start: #4a90e2;
+            --button-gradient-end: #357abd;
+            --button-hover: #2e5aa7;
+        }
+        
+        body {
+            background-color: var(--background-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .register-card {
+            background: #fff;
+            max-width: 500px;
+            width: 100%;
+            padding: 36px 32px;
+            border-radius: 0px !important;
+            box-shadow: 0 12px 24px rgba(26, 60, 114, 0.15);
+            border: 1px solid var(--input-border);
+            max-height: 90vh;
+            overflow-y: auto;
+            scrollbar-width: none;
+            /* Firefox */
+            -ms-overflow-style: none;
+            /* IE and Edge */
+        }
+        
+        .register-card::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .form-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: 0.03em;
+        }
+        
+        .form-subtitle {
+            font-size: 0.95rem;
+            color: #666;
+            text-align: center;
+            margin-bottom: 28px;
+            line-height: 1.4;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 6px;
+            display: block;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--input-border);
+            border-radius: 0px !important;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background-color: #fff;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 60, 114, 0.1);
+        }
+        
+        .btn-register {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--button-gradient-start), var(--button-gradient-end));
+            color: white;
+            border: none;
+            border-radius: 0px !important;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+        }
+        
+        .btn-register:hover {
+            background: linear-gradient(135deg, var(--button-hover), var(--primary-hover));
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(26, 60, 114, 0.3);
+        }
+        
+        .btn-register:active {
+            transform: translateY(0);
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .form-footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .form-footer a:hover {
+            color: var(--primary-hover);
+            text-decoration: underline;
+        }
+        
+        .alert {
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border-radius: 0px !important;
+            border: none;
+            font-size: 0.9rem;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+        
+        .input-group {
+            position: relative;
+        }
+        
+        .input-group .form-control {
+            padding-right: 45px;
+        }
+        
+        .input-group-text {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .input-group-text:hover {
+            color: var(--primary-color);
+        }
+        
+        .password-strength {
+            margin-top: 8px;
+            font-size: 0.8rem;
+        }
+        
+        .strength-weak {
+            color: #dc3545;
+        }
+        
+        .strength-medium {
+            color: #ffc107;
+        }
+        
+        .strength-strong {
+            color: #28a745;
+        }
+        
+        .form-control.is-invalid {
+            border-color: #dc3545;
+        }
+        
+        .invalid-feedback {
+            display: block;
+            width: 100%;
+            margin-top: 0.25rem;
+            font-size: 0.875rem;
+            color: #dc3545;
+        }
+        
+        .form-control.is-valid {
+            border-color: #28a745;
+        }
+        
+        .valid-feedback {
+            display: block;
+            width: 100%;
+            margin-top: 0.25rem;
+            font-size: 0.875rem;
+            color: #28a745;
+        }
+        
+        .loading {
+            display: none;
+        }
+        
+        .loading.show {
+            display: inline-block;
+        }
+        
+        .btn-register:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        
+        .btn-register:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 16px;
+            }
+            .register-card {
+                padding: 28px 24px;
+            }
+            .form-title {
+                font-size: 1.7rem;
+            }
+        }
+        
+        .logo-section {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        
+        .logo-section img {
+            max-width: 80px;
+            height: auto;
+            margin-bottom: 12px;
+        }
+        
+        .logo-section h3 {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .register-card {
+            border-radius: 0px !important;
+        }
+        
+        textarea {
+            border-radius: 0px !important;
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        input[type="file"] {
+            border-radius: 0px !important;
+            padding: 0.75rem 1rem;
+        }
+        
+        .btn-register:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #6c757d;
+        }
+        
+        .btn-register:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="register-card">
+        <div class="logo-section">
+            <h3>โฮงเกือหมา ม.อุบล</h3>
+        </div>
+
+        <h2 class="form-title">สมัครสมาชิก</h2>
+        <p class="form-subtitle">กรุณากรอกข้อมูลเพื่อสมัครสมาชิก</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %} {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+            {{ message }}
+        </div>
+        {% endfor %} {% endif %} {% endwith %}
+
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="first_name" class="form-label">ชื่อ</label>
+                        <input type="text" class="form-control" id="first_name" name="first_name" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="last_name" class="form-label">นามสกุล</label>
+                        <input type="text" class="form-control" id="last_name" name="last_name" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="username" class="form-label">ชื่อผู้ใช้</label>
+                <input type="text" class="form-control" id="username" name="username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email" class="form-label">อีเมล</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone" class="form-label">เบอร์โทรศัพท์</label>
+                <input type="tel" class="form-control" id="phone" name="phone" required>
+            </div>
+
+            <div class="form-group">
+                <label for="address" class="form-label">ที่อยู่</label>
+                <textarea class="form-control" id="address" name="address" rows="3" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="profile_image" class="form-label">รูปโปรไฟล์ (ไม่บังคับ)</label>
+                <input type="file" class="form-control" id="profile_image" name="profile_image" accept="image/*">
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">รหัสผ่าน</label>
+                <div class="input-group">
+                    <input type="password" class="form-control" id="password" name="password" required>
+                    <span class="input-group-text" onclick="togglePassword('password')">
+                        <i class="fas fa-eye" id="toggleIcon-password"></i>
+                    </span>
+                </div>
+                <div class="password-strength" id="password-strength"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password" class="form-label">ยืนยันรหัสผ่าน</label>
+                <div class="input-group">
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                    <span class="input-group-text" onclick="togglePassword('confirm_password')">
+                        <i class="fas fa-eye" id="toggleIcon-confirm_password"></i>
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="agree" name="agree" required>
+                    <label class="form-check-label" for="agree">
+                        ฉันยอมรับ <a href="#" class="text-primary">เงื่อนไขการใช้งาน</a> และ <a href="#" class="text-primary">นโยบายความเป็นส่วนตัว</a>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-register" id="submitBtn" disabled>
+                <span class="loading" id="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </span>
+                <span id="registerText">สมัครสมาชิก</span>
+                </button>
+        </form>
+
+        <div class="form-footer">
+            <p>มีบัญชีแล้ว? <a href="{{ url_for('login') }}">เข้าสู่ระบบ</a></p>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(fieldId) {
+            const passwordInput = document.getElementById(fieldId);
+            const toggleIcon = document.getElementById('toggleIcon-' + fieldId);
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // Password strength checker
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const strengthDiv = document.getElementById('password-strength');
+
+            if (password.length === 0) {
+                strengthDiv.innerHTML = '';
+                return;
+            }
+
+            let strength = 0;
+            let strengthText = '';
+            let strengthClass = '';
+
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            if (strength < 3) {
+                strengthText = 'รหัสผ่านอ่อน';
+                strengthClass = 'strength-weak';
+            } else if (strength < 5) {
+                strengthText = 'รหัสผ่านปานกลาง';
+                strengthClass = 'strength-medium';
+            } else {
+                strengthText = 'รหัสผ่านแข็งแรง';
+                strengthClass = 'strength-strong';
+            }
+
+            strengthDiv.innerHTML = `<span class="${strengthClass}">${strengthText}</span>`;
+        });
+
+        // ฟังก์ชันตรวจสอบรูปแบบอีเมล
+        function isValidEmail(email) {
+            const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            return emailPattern.test(email);
+        }
+
+        // ฟังก์ชันตรวจสอบข้อมูลทั้งหมด
+        function validateForm() {
+            const firstName = document.getElementById('first_name').value.trim();
+            const lastName = document.getElementById('last_name').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            const agree = document.getElementById('agree').checked;
+
+            // ตรวจสอบข้อมูลที่จำเป็น
+            if (!firstName || !lastName || !username || !email || !phone || !address || !password || !confirmPassword || !agree) {
+                return false;
+            }
+
+            // ตรวจสอบรูปแบบอีเมล
+            if (!isValidEmail(email)) {
+                return false;
+            }
+
+            // ตรวจสอบรหัสผ่านตรงกัน
+            if (password !== confirmPassword) {
+                return false;
+            }
+
+            return true;
+        }
+
+        // ฟังก์ชันอัปเดตสถานะปุ่ม
+        function updateSubmitButton() {
+            const submitBtn = document.getElementById('submitBtn');
+            const isValid = validateForm();
+
+            if (isValid) {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                submitBtn.style.cursor = 'pointer';
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.6';
+                submitBtn.style.cursor = 'not-allowed';
+            }
+        }
+
+        // เพิ่ม event listeners สำหรับทุก input
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = ['first_name', 'last_name', 'username', 'email', 'phone', 'address', 'password', 'confirm_password', 'agree'];
+
+            inputs.forEach(function(inputId) {
+                const element = document.getElementById(inputId);
+                if (element) {
+                    element.addEventListener('input', updateSubmitButton);
+                    element.addEventListener('change', updateSubmitButton);
+                }
+            });
+
+            // ตรวจสอบสถานะเริ่มต้น
+            updateSubmitButton();
+        });
+
+        // ฟังก์ชันแสดงข้อความแจ้งเตือนแบบ real-time
+        function showValidationMessage(fieldId, message, isValid) {
+            const field = document.getElementById(fieldId);
+            let messageDiv = document.getElementById(fieldId + '_message');
+
+            if (!messageDiv) {
+                messageDiv = document.createElement('div');
+                messageDiv.id = fieldId + '_message';
+                messageDiv.style.fontSize = '0.8rem';
+                messageDiv.style.marginTop = '5px';
+                field.parentNode.appendChild(messageDiv);
+            }
+
+            if (isValid) {
+                messageDiv.textContent = '';
+                messageDiv.style.color = '#28a745';
+                field.style.borderColor = '#28a745';
+            } else {
+                messageDiv.textContent = message;
+                messageDiv.style.color = '#dc3545';
+                field.style.borderColor = '#dc3545';
+            }
+        }
+
+        // ตรวจสอบอีเมลแบบ real-time
+        document.getElementById('email').addEventListener('blur', function() {
+            const email = this.value.trim();
+            if (email && !isValidEmail(email)) {
+                showValidationMessage('email', 'รูปแบบอีเมลไม่ถูกต้อง', false);
+            } else if (email) {
+                showValidationMessage('email', 'รูปแบบอีเมลถูกต้อง', true);
+            }
+        });
+
+        // ตรวจสอบรหัสผ่านตรงกันแบบ real-time
+        document.getElementById('confirm_password').addEventListener('input', function() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = this.value;
+
+            if (confirmPassword && password !== confirmPassword) {
+                showValidationMessage('confirm_password', 'รหัสยังไม่ตรงกัน', false);
+            } else if (confirmPassword && password === confirmPassword) {
+                showValidationMessage('confirm_password', 'รหัสผ่านตรงกัน', true);
+            }
+        });
+
+        // Form submission with loading state
+        document.querySelector('form').addEventListener('submit', function() {
+            const loading = document.getElementById('loading');
+            const registerText = document.getElementById('registerText');
+            const submitBtn = document.querySelector('.btn-register');
+
+            loading.classList.add('show');
+            registerText.textContent = 'กำลังสมัครสมาชิก...';
+            submitBtn.disabled = true;
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>แก้ไขข้อมูลหมา | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/common-ui.css') }}" rel="stylesheet">
+    <style>
+        /* Page-specific styles only */
+        
+        body {
+            background-color: var(--bg-primary);
+            font-family: "Kanit", sans-serif;
+        }
+        
+        .form-card {
+            background-color: var(--white);
+        }
+        
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background-color: var(--sidebar-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 15px 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: #154a96;
+            color: #ffc107;
+        }
+        
+        .content {
+            margin-left: 240px;
+            padding: 30px;
+        }
+        
+        .top-bar {
+            background-color: var(--sidebar-color);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 0px !important;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            width: calc(100vw - 240px);
+            margin-left: -30px;
+            margin-right: -30px;
+            margin-top: -30px;
+            padding-left: 60px;
+            padding-right: 60px;
+        }
+        
+        .fs-4 {
+            font-size: 2rem;
+            font-weight: 600;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+        
+        .form-card {
+            max-width: 650px;
+            margin: auto;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 0px !important;
+            box-shadow: 0 8px 20px rgba(5, 44, 101, 0.15);
+        }
+        
+        .form-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+            color: #03418a;
+        }
+        
+        .form-label {
+            color: #03418a;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-blue);
+            border-color: var(--primary-blue);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--sidebar-color);
+            border-color: var(--sidebar-color);
+        }
+        
+        .btn-secondary {
+            background-color: #eaf2fc;
+            color: var(--primary-blue);
+            border: 2px solid #bcd6f7;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #d6e7fa;
+            color: var(--primary-blue);
+        }
+        
+        input.form-control:focus,
+        select.form-select:focus,
+        textarea.form-control:focus {
+            border-color: var(--primary-blue) !important;
+            box-shadow: 0 0 0 0.2rem rgba(3, 65, 138, 0.25) !important;
+        }
+        
+        .card-title {
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+        
+        .form-card {
+            max-width: 650px;
+            margin: auto;
+            padding: 30px;
+            background: var(--white);
+            border-radius: 0px !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        /* Override Bootstrap border-radius */
+        
+        .card,
+        .card-header,
+        .card-body {
+            border-radius: 0px !important;
+        }
+        
+        .btn {
+            border-radius: 0px !important;
+        }
+        
+        .alert {
+            border-radius: 0px !important;
+        }
+        
+        .shadow-sm {
+            border-radius: 0px !important;
+        }
+        /* Override any other Bootstrap elements */
+        
+        .container,
+        .row,
+        .col-md-3,
+        .col-md-6,
+        .col-12 {
+            border-radius: 0px !important;
+        }
+        
+        .form-control,
+        .form-select {
+            border-radius: 0px !important;
+        }
+        
+        .current-image {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 0px !important;
+            border: 2px solid #bcd6f7;
+            margin-top: 10px;
+        }
+        
+        .image-preview-wrapper {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column">
+        <div class="p-3 fs-4 border-bottom"><i class="fas fa-dog me-2"></i>เจ้าหน้าที่</div>
+        <a href="{{ url_for('dashboard') }}"><i class="fas fa-chart-line me-2"></i>Dashboard</a>
+        <a href="{{ url_for('manage_dogs') }}" class="active"><i class="fas fa-dog me-2"></i>จัดการหมา</a>
+        <a href="{{ url_for('adopted_dogs') }}"><i class="fas fa-heart me-2"></i>หมาที่รับเลี้ยงแล้ว</a>
+        <a href="{{ url_for('add_dog') }}"><i class="fas fa-plus-circle me-2"></i>เพิ่มหมาใหม่</a>
+        <a href="{{ url_for('adoption_requests_page') }}"><i class="fas fa-hand-holding-heart me-2"></i>คำขอรับเลี้ยง</a>
+        <a href="{{ url_for('manage_donations') }}"><i class="fas fa-coins me-2"></i>จัดการการบริจาค</a>
+        <a href="{{ url_for('dog_found_reports') }}"><i class="fas fa-map-marker-alt me-2"></i>รายงานหมาพบ</a>
+        <a href="{{ url_for('manage_user_permissions') }}"><i class="fas fa-user-shield me-2"></i>สิทธิ์ผู้ใช้</a>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Top Bar -->
+        <div class="top-bar d-flex justify-content-between align-items-center mb-4">
+            <div class="fs-5"><i class="fas fa-edit me-2"></i>แก้ไขข้อมูลหมา</div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm" style="min-width: 120px;">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </a>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %}
+        <div class="position-fixed" style="top: 30%; left: 50%; transform: translate(-50%, -50%); z-index: 9999; min-width: 300px;">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category=='error' else category }} alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert" style="font-size:1.1rem; border-radius: 0px !important;">
+                {% if category == 'success' %}
+                <i class="fas fa-check-circle me-2 text-success"></i> {% elif category == 'error' %}
+                <i class="fas fa-times-circle me-2 text-danger"></i> {% elif category == 'warning' %}
+                <i class="fas fa-exclamation-triangle me-2 text-warning"></i> {% else %}
+                <i class="fas fa-info-circle me-2 text-info"></i> {% endif %}
+                <div>{{ message }}</div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+
+        <div class="form-card">
+            <h2 class="form-title">แก้ไขข้อมูลหมา: {{ dog.name }}</h2>
+
+            <form method="post" enctype="multipart/form-data" action="{{ url_for('edit_dog', dog_id=dog.id) }}" id="editDogForm">
+                <div class="mb-3">
+                    <label for="name" class="form-label">ชื่อหมา *</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ dog.name }}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="color" class="form-label" style="color:var(--primary-blue);font-weight:600;">สี</label>
+                    <select class="form-select" id="color" name="color" style="border:2px solid #bcd6f7;">
+                        <option value="">เลือกสี</option>
+                        <option value="ขาว" {% if dog.color and dog.color.name == 'ขาว' %}selected{% endif %}>ขาว</option>
+                        <option value="ดำ" {% if dog.color and dog.color.name == 'ดำ' %}selected{% endif %}>ดำ</option>
+                        <option value="น้ำตาล" {% if dog.color and dog.color.name == 'น้ำตาล' %}selected{% endif %}>น้ำตาล</option>
+                        <option value="เหลือง" {% if dog.color and dog.color.name == 'เหลือง' %}selected{% endif %}>เหลือง</option>
+                        <option value="เทา" {% if dog.color and dog.color.name == 'เทา' %}selected{% endif %}>เทา</option>
+                        <option value="ส้ม" {% if dog.color and dog.color.name == 'ส้ม' %}selected{% endif %}>ส้ม</option>
+                        <option value="ครีม" {% if dog.color and dog.color.name == 'ครีม' %}selected{% endif %}>ครีม</option>
+                        <option value="แดง" {% if dog.color and dog.color.name == 'แดง' %}selected{% endif %}>แดง</option>
+                        <option value="น้ำตาลอ่อน" {% if dog.color and dog.color.name == 'น้ำตาลอ่อน' %}selected{% endif %}>น้ำตาลอ่อน</option>
+                        <option value="น้ำตาลเข้ม" {% if dog.color and dog.color.name == 'น้ำตาลเข้ม' %}selected{% endif %}>น้ำตาลเข้ม</option>
+                        <option value="ดำขาว" {% if dog.color and dog.color.name == 'ดำขาว' %}selected{% endif %}>ดำขาว</option>
+                        <option value="น้ำตาลขาว" {% if dog.color and dog.color.name == 'น้ำตาลขาว' %}selected{% endif %}>น้ำตาลขาว</option>
+                        <option value="เหลืองขาว" {% if dog.color and dog.color.name == 'เหลืองขาว' %}selected{% endif %}>เหลืองขาว</option>
+                        <option value="สามสี" {% if dog.color and dog.color.name == 'สามสี' %}selected{% endif %}>สามสี</option>
+                        <option value="ลาย" {% if dog.color and dog.color.name == 'ลาย' %}selected{% endif %}>ลาย</option>
+                        <option value="อื่นๆ" {% if dog.color and dog.color.name == 'อื่นๆ' %}selected{% endif %}>อื่นๆ</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="image" class="form-label">แนบรูปหมา</label>
+                    <input type="file" class="form-control" id="image" name="image" accept="image/*" style="margin-bottom:10px;" /> {% if dog.image %}
+                    <div class="mt-2">
+                        <label class="form-label">รูปภาพปัจจุบัน:</label>
+                        <img src="{{ url_for('static', filename='uploads/' + dog.image) }}" alt="รูปภาพปัจจุบัน" class="current-image" />
+                    </div>
+                    {% endif %}
+                    <div id="image-preview-container" style="display:none; margin-top: 15px;">
+                        <div class="image-preview-wrapper" style="position: relative; display: inline-block; max-width: 100%;">
+                            <img id="preview" src="#" alt="Preview" style="max-width: 300px; max-height: 300px; border-radius: 0px !important; border: 2px solid #bcd6f7;" />
+                            <div class="image-controls" style="margin-top: 10px;">
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="edit-image-btn">
+                                    <i class="fas fa-crop-alt"></i> ปรับแต่งรูปภาพ
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm" id="remove-image-btn">
+                                    <i class="fas fa-trash"></i> ลบรูปภาพ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="age" class="form-label" style="color:#03418a;font-weight:600;">อายุ</label>
+                    <input type="text" class="form-control" id="age" name="age" value="{{ dog.age }}{% if dog.age_unit %}{{ ' ' + dog.age_unit }}{% endif %}" style="border:2px solid #bcd6f7;" placeholder="เช่น 2 ปี, 6 เดือน, หรือ 1ปี 6 เดือน" />
+                    <small class="form-text text-muted">สามารถใส่เป็นปี (เช่น 2 ปี), เดือน (เช่น 6 เดือน), หรือทั้งคู่ (เช่น 1ปี 6 เดือน)</small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="size" class="form-label" style="color:var(--primary-blue);font-weight:600;">ขนาดของสุนัข</label>
+                    <select class="form-select" id="size" name="size" style="border:2px solid #bcd6f7;">
+                        <option value="">เลือกขนาด</option>
+                        <option value="เล็ก" {% if dog.size and dog.size.name == 'เล็ก' %}selected{% endif %}>เล็ก (น้ำหนักน้อยกว่า 10 กก.)</option>
+                        <option value="กลาง" {% if dog.size and dog.size.name == 'กลาง' %}selected{% endif %}>กลาง (น้ำหนัก 10-25 กก.)</option>
+                        <option value="ใหญ่" {% if dog.size and dog.size.name == 'ใหญ่' %}selected{% endif %}>ใหญ่ (น้ำหนักมากกว่า 25 กก.)</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="weight" class="form-label" style="color:var(--primary-blue);font-weight:600;">น้ำหนัก (กิโลกรัม)</label>
+                    <input type="number" class="form-control" id="weight" name="weight" step="0.1" min="0" max="100" style="border:2px solid #bcd6f7;" placeholder="เช่น 15.5" value="{{ dog.weight or '' }}" />
+                    <small class="form-text text-muted">น้ำหนักของสุนัขเป็นกิโลกรัม (สามารถใส่ทศนิยมได้)</small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="height" class="form-label" style="color:var(--primary-blue);font-weight:600;">ความสูง (เซนติเมตร)</label>
+                    <input type="number" class="form-control" id="height" name="height" step="0.1" min="0" max="200" style="border:2px solid #bcd6f7;" placeholder="เช่น 45.5" value="{{ dog.height or '' }}" />
+                    <small class="form-text text-muted">ความสูงของสุนัขเป็นเซนติเมตร (สามารถใส่ทศนิยมได้)</small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="breed_id" class="form-label">พันธุ์หมา</label>
+                    <select class="form-select" id="breed_id" name="breed_id" required>
+                        {% for breed in breeds %}
+                        <option value="{{ breed.id }}" {% if dog.breed_id == breed.id %}selected{% endif %}>{{ breed.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="gender_id" class="form-label">เพศ</label>
+                    <select class="form-select" id="gender_id" name="gender_id" required>
+                        {% for gender in genders %}
+                        <option value="{{ gender.id }}" {% if dog.gender == gender.id %}selected{% endif %}>{{ gender.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="intake_date" class="form-label" style="color:var(--primary-blue);font-weight:600;">วันที่เข้ามาในโรงเรือน *</label>
+                    <input type="date" class="form-control" id="intake_date" name="intake_date" required style="border:2px solid #bcd6f7;" value="{{ dog.intake_date or '' }}" />
+                    <small class="form-text text-muted">วันที่สุนัขเข้ามาในโรงเรือน</small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="status" class="form-label" style="color:#03418a;font-weight:600;">สถานะ</label>
+                    <select class="form-select" id="status" name="status" style="border:2px solid #bcd6f7;">
+                        <option value="รอรับเลี้ยง" {% if dog.status and dog.status.name == 'รอรับเลี้ยง' %}selected{% endif %}>รอรับเลี้ยง</option>
+                        <option value="รับเลี้ยงแล้ว" {% if dog.status and dog.status.name == 'รับเลี้ยงแล้ว' %}selected{% endif %}>รับเลี้ยงแล้ว</option>
+                        <option value="กำลังรักษา" {% if dog.status and dog.status.name == 'กำลังรักษา' %}selected{% endif %}>กำลังรักษา</option>
+                        <option value="ไม่พร้อมรับเลี้ยง" {% if dog.status and dog.status.name == 'ไม่พร้อมรับเลี้ยง' %}selected{% endif %}>ไม่พร้อมรับเลี้ยง</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="personality" class="form-label" style="color:#03418a;font-weight:600;">บุคลิกภาพ</label>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="friendly" name="personality" value="เป็นมิตร" {% if dog.personality and 'เป็นมิตร' in dog.personality %}checked{% endif %}>
+                                <label class="form-check-label" for="friendly">เป็นมิตร</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="energetic" name="personality" value="กระฉับกระเฉง" {% if dog.personality and 'กระฉับกระเฉง' in dog.personality %}checked{% endif %}>
+                                <label class="form-check-label" for="energetic">กระฉับกระเฉง</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="calm" name="personality" value="สงบ" {% if dog.personality and 'สงบ' in dog.personality %}checked{% endif %}>
+                                <label class="form-check-label" for="calm">สงบ</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="playful" name="personality" value="ชอบเล่น" {% if dog.personality and 'ชอบเล่น' in dog.personality %}checked{% endif %}>
+                                <label class="form-check-label" for="playful">ชอบเล่น</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="protective" name="personality" value="เฝ้าบ้าน" {% if dog.personality and 'เฝ้าบ้าน' in dog.personality %}checked{% endif %}>
+                                <label class="form-check-label" for="protective">เฝ้าบ้าน</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="trainable" name="personality" value="ฝึกง่าย" {% if dog.personality and 'ฝึกง่าย' in dog.personality %}checked{% endif %}>
+                                <label class="form-check-label" for="trainable">ฝึกง่าย</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="good_with_kids" name="personality" value="เข้ากับเด็กได้" {% if dog.personality and 'เข้ากับเด็กได้' in dog.personality %}checked{% endif %}>
+                                <label class="form-check-label" for="good_with_kids">เข้ากับเด็กได้</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="quiet" name="personality" value="ไม่เห่าบ่อย" {% if dog.personality and 'ไม่เห่าบ่อย' in dog.personality %}checked{% endif %}>
+                                <label class="form-check-label" for="quiet">ไม่เห่าบ่อย</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="cautious" name="personality" value="ระมัดระวังตัว" {% if dog.personality and 'ระมัดระวังตัว' in dog.personality %}checked{% endif %}>
+                                <label class="form-check-label" for="cautious">ระมัดระวังตัว</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="gentle" name="personality" value="อ่อนโยน" {% if dog.personality and 'อ่อนโยน' in dog.personality %}checked{% endif %}>
+                                <label class="form-check-label" for="gentle">อ่อนโยน</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ส่วนข้อมูลสุขภาพและการแจ้งเตือน -->
+                <div class="card mb-4" style="border: 2px solid #bcd6f7; border-radius: 0px !important;">
+                    <div class="card-header" style="background-color: #eaf2fc; border-bottom: 2px solid #bcd6f7; padding: 15px 20px;">
+                        <h5 class="mb-0" style="color:#03418a;font-weight:600;">
+                            <i class="fas fa-syringe me-2"></i>ส่วนที่ 1: การฉีดวัคซีน
+                        </h5>
+                    </div>
+                    <div class="card-body" style="padding: 20px;">
+
+
+                        <!-- ข้อมูลการฉีดวัคซีน -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="vaccine_date" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-calendar me-1"></i>วันฉีดวัคซีนล่าสุด
+                                    </label>
+                                    <input type="date" class="form-control" id="vaccine_date" name="vaccine_date" value="{{ dog.vaccine_date }}" style="border:2px solid #bcd6f7;">
+                                    <small class="form-text text-muted">วันที่ฉีดวัคซีนล่าสุดของสุนัข</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="vaccine_shot" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-syringe me-1"></i>จำนวนเข็มที่ฉีดแล้ว
+                                    </label>
+                                    <input type="number" class="form-control" id="vaccine_shot" name="vaccine_shot" min="0" max="10" value="{{ dog.vaccine_shot or 0 }}" style="border:2px solid #bcd6f7;" placeholder="เช่น 2">
+                                    <small class="form-text text-muted">จำนวนเข็มวัคซีนที่ฉีดแล้ว (0-10)</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="next_vaccine_date" class="form-label" style="color:var(--primary-blue);font-weight:600;">
+                                        <i class="fas fa-calendar-alt me-1"></i>วันฉีดวัคซีนครั้งถัดไป
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="date" class="form-control" id="next_vaccine_date" name="next_vaccine_date" value="{{ dog.next_vaccine_date }}" style="border:2px solid #bcd6f7;">
+                                        <button type="button" class="btn btn-outline-secondary" id="clear_next_vaccine_date" style="border:2px solid #bcd6f7; border-left: none;">
+                                            <i class="fas fa-times"></i> ไม่มีนัด
+                                        </button>
+                                    </div>
+                                    <small class="form-text text-muted">วันที่ควรฉีดวัคซีนครั้งถัดไป</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label" style="color:var(--primary-blue);font-weight:600;">
+                                        <i class="fas fa-info-circle me-1"></i>สถานะการฉีดวัคซีน
+                                    </label>
+                                    <div class="p-3 vaccine-status-display" style="background-color: #f8f9fa; border: 2px solid #bcd6f7; border-radius: 8px;">
+                                        {% set vaccine_shot_count = dog.vaccine_shot or 0 %} {% if vaccine_shot_count >= 3 %}
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge bg-success me-2">ฉีดวัคซีนครบ</span>
+                                            <span class="text-success fw-bold">{{ vaccine_shot_count }} เข็ม</span>
+                                        </div>
+                                        {% elif vaccine_shot_count > 0 %}
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge bg-warning text-dark me-2">ฉีดวัคซีนไม่ครบ</span>
+                                            <span class="text-warning fw-bold">ฉีดแล้ว {{ vaccine_shot_count }} เข็ม</span>
+                                        </div>
+                                        <div class="mt-2">
+                                            <small class="text-muted">ยังเหลือ <strong>{{ 3 - vaccine_shot_count }} เข็ม</strong> ถึงจะครบ</small>
+                                        </div>
+                                        {% else %}
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge bg-danger me-2">ยังไม่ได้ฉีดวัคซีน</span>
+                                            <span class="text-danger fw-bold">0 เข็ม</span>
+                                        </div>
+                                        <div class="mt-2">
+                                            <small class="text-muted">ต้องฉีด <strong>3 เข็ม</strong> ให้ครบ</small>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <small class="form-text text-muted">สถานะการฉีดวัคซีนปัจจุบัน (ต้องฉีด 3 เข็มให้ครบ)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- การแจ้งเตือนวัคซีน -->
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="vaccine_reminder" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-bell me-1"></i>แจ้งเตือนวัคซีนล่วงหน้า
+                                    </label>
+                                    <select class="form-select" id="vaccine_reminder" name="vaccine_reminder" style="border:2px solid #bcd6f7;">
+                                        <option value="">ไม่แจ้งเตือน</option>
+                                        <option value="1" {% if dog.vaccine_reminder == '1' %}selected{% endif %}>1 วัน</option>
+                                        <option value="3" {% if dog.vaccine_reminder == '3' %}selected{% endif %}>3 วัน</option>
+                                        <option value="7" {% if dog.vaccine_reminder == '7' %}selected{% endif %}>1 สัปดาห์</option>
+                                        <option value="14" {% if dog.vaccine_reminder == '14' %}selected{% endif %}>2 สัปดาห์</option>
+                                        <option value="30" {% if dog.vaccine_reminder == '30' %}selected{% endif %}>1 เดือน</option>
+                                    </select>
+                                    <small class="form-text text-muted">เลือกเวลาที่ต้องการให้แจ้งเตือนก่อนวันฉีดวัคซีน</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="vaccine_reminder_type" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-users me-1"></i>ผู้รับการแจ้งเตือนวัคซีน
+                                    </label>
+                                    <select class="form-select" id="vaccine_reminder_type" name="vaccine_reminder_type" style="border:2px solid #bcd6f7;">
+                                        <option value="" {% if not dog.vaccine_reminder_type %}selected{% endif %}>ไม่มีแจ้งเตือน</option>
+                                        <option value="owner" {% if dog.vaccine_reminder_type == 'owner' %}selected{% endif %}>เจ้าของสุนัข</option>
+                                        <option value="staff" {% if dog.vaccine_reminder_type == 'staff' %}selected{% endif %}>เจ้าหน้าที่</option>
+                                        <option value="vet" {% if dog.vaccine_reminder_type == 'vet' %}selected{% endif %}>สัตวแพทย์</option>
+                                        <option value="volunteer" {% if dog.vaccine_reminder_type == 'volunteer' %}selected{% endif %}>อาสาสมัคร</option>
+                                        <option value="custom" {% if dog.vaccine_reminder_type == 'custom' %}selected{% endif %}>กำหนดเอง</option>
+                                    </select>
+                                    <small class="form-text text-muted">เลือกประเภทผู้รับการแจ้งเตือน</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="vaccine_reminder_email" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-envelope me-1"></i>อีเมลแจ้งเตือนวัคซีน
+                                    </label>
+                                    <input type="text" class="form-control" id="vaccine_reminder_email" name="vaccine_reminder_email" value="{{ dog.vaccine_reminder_email or '' }}" style="border:2px solid #bcd6f7;" placeholder="example@email.com">
+                                    <small class="form-text text-muted">อีเมลที่จะส่งการแจ้งเตือนวัคซีน (คั่นด้วยเครื่องหมายจุลภาค เช่น email1@example.com, email2@example.com)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ส่วนที่ 2: ประวัติสุขภาพ -->
+                <div class="card mb-4" style="border: 2px solid #bcd6f7; border-radius: 0px !important;">
+                    <div class="card-header" style="background-color: #eaf2fc; border-bottom: 2px solid #bcd6f7; padding: 15px 20px;">
+                        <h5 class="mb-0" style="color:#03418a;font-weight:600;">
+                            <i class="fas fa-heartbeat me-2"></i>ส่วนที่ 2: ประวัติสุขภาพ
+                        </h5>
+                    </div>
+                    <div class="card-body" style="padding: 20px;">
+
+                        <!-- สุขภาพทั่วไป -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="general_health" class="form-label" style="color:#03418a;font-weight:600;">
+                                        ❤️ สุขภาพทั่วไป
+                                    </label>
+                                    <select class="form-select" id="general_health" name="general_health" style="border:2px solid #bcd6f7;">
+                                        <option value="">เลือกสถานะสุขภาพ</option>
+                                        <option value="แข็งแรง" {% if dog.general_health == 'แข็งแรง' %}selected{% endif %}>แข็งแรง</option>
+                                        <option value="ป่วย" {% if dog.general_health == 'ป่วย' %}selected{% endif %}>ป่วย</option>
+                                        <option value="ผอม" {% if dog.general_health == 'ผอม' %}selected{% endif %}>ผอม</option>
+                                        <option value="มีแผล" {% if dog.general_health == 'มีแผล' %}selected{% endif %}>มีแผล</option>
+                                        <option value="อ่อนแอ" {% if dog.general_health == 'อ่อนแอ' %}selected{% endif %}>อ่อนแอ</option>
+                                        <option value="น้ำหนักเกิน" {% if dog.general_health == 'น้ำหนักเกิน' %}selected{% endif %}>น้ำหนักเกิน</option>
+                                        <option value="สุขภาพดี" {% if dog.general_health == 'สุขภาพดี' %}selected{% endif %}>สุขภาพดี</option>
+                                        <option value="ต้องการการดูแลพิเศษ" {% if dog.general_health == 'ต้องการการดูแลพิเศษ' %}selected{% endif %}>ต้องการการดูแลพิเศษ</option>
+                                    </select>
+                                    <small class="form-text text-muted">สถานะสุขภาพทั่วไปของสุนัข</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="health_notes" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-sticky-note me-1"></i>หมายเหตุสุขภาพ
+                                    </label>
+                                    <textarea class="form-control" id="health_notes" name="health_notes" rows="2" placeholder="รายละเอียดเพิ่มเติมเกี่ยวกับสุขภาพ" style="border:2px solid #bcd6f7;">{{ dog.health_notes or '' }}</textarea>
+                                    <small class="form-text text-muted">ข้อมูลเพิ่มเติมเกี่ยวกับสุขภาพ (ถ้ามี)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- โรคประจำตัว / ภาวะพิเศษ -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="chronic_diseases" class="form-label" style="color:#03418a;font-weight:600;">
+                                        🩺 โรคประจำตัว / ภาวะพิเศษ
+                                    </label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="fleas_ticks" name="chronic_diseases" value="เห็บหมัด" {% if dog.chronic_diseases and 'เห็บหมัด' in dog.chronic_diseases %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="fleas_ticks">เห็บหมัด</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="mange" name="chronic_diseases" value="ขี้เรื้อน" {% if dog.chronic_diseases and 'ขี้เรื้อน' in dog.chronic_diseases %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="mange">ขี้เรื้อน</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="infectious_disease" name="chronic_diseases" value="โรคติดต่อ" {% if dog.chronic_diseases and 'โรคติดต่อ' in dog.chronic_diseases %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="infectious_disease">โรคติดต่อ</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="heartworm" name="chronic_diseases" value="พยาธิหัวใจ" {% if dog.chronic_diseases and 'พยาธิหัวใจ' in dog.chronic_diseases %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="heartworm">พยาธิหัวใจ</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="diabetes" name="chronic_diseases" value="เบาหวาน" {% if dog.chronic_diseases and 'เบาหวาน' in dog.chronic_diseases %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="diabetes">เบาหวาน</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="arthritis" name="chronic_diseases" value="ข้ออักเสบ" {% if dog.chronic_diseases and 'ข้ออักเสบ' in dog.chronic_diseases %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="arthritis">ข้ออักเสบ</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="allergies" name="chronic_diseases" value="ภูมิแพ้" {% if dog.chronic_diseases and 'ภูมิแพ้' in dog.chronic_diseases %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="allergies">ภูมิแพ้</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="other_diseases" name="chronic_diseases" value="อื่นๆ" {% if dog.chronic_diseases and 'อื่นๆ' in dog.chronic_diseases %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="other_diseases">อื่นๆ</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="no_diseases" name="chronic_diseases" value="ไม่มี" {% if dog.chronic_diseases and 'ไม่มี' in dog.chronic_diseases %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="no_diseases">ไม่มี</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="disease_details" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-file-medical me-1"></i>รายละเอียดโรค
+                                    </label>
+                                    <textarea class="form-control" id="disease_details" name="disease_details" rows="3" placeholder="รายละเอียดเพิ่มเติมเกี่ยวกับโรคหรือภาวะพิเศษ" style="border:2px solid #bcd6f7;">{{ dog.disease_details or '' }}</textarea>
+                                    <small class="form-text text-muted">ข้อมูลเพิ่มเติมเกี่ยวกับโรคหรือภาวะพิเศษ (ถ้ามี)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- การทำหมัน -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="neutering_status" class="form-label" style="color:#03418a;font-weight:600;">
+                                        ✂️ การทำหมัน
+                                    </label>
+                                    <select class="form-select" id="neutering_status" name="neutering_status" style="border:2px solid #bcd6f7;">
+                                        <option value="">เลือกสถานะ</option>
+                                        <option value="ทำแล้ว" {% if dog.neutering_status == 'ทำแล้ว' %}selected{% endif %}>ทำ</option>
+                                        <option value="ยังไม่ทำ" {% if dog.neutering_status == 'ยังไม่ทำ' %}selected{% endif %}>ไม่ทำ</option>
+                                        <option value="ไม่ทราบ" {% if dog.neutering_status == 'ไม่ทราบ' %}selected{% endif %}>ไม่ทราบ</option>
+                                    </select>
+                                    <small class="form-text text-muted">สถานะการทำหมันของสุนัข</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="spay_neuter_date" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-calendar me-1"></i>วันที่ทำหมัน
+                                    </label>
+                                    <input type="date" class="form-control" id="spay_neuter_date" name="spay_neuter_date" style="border:2px solid #bcd6f7;" value="{{ dog.spay_neuter_date or '' }}" />
+                                    <small class="form-text text-muted">วันที่ทำหมัน (ถ้ามี)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ข้อมูลเพิ่มเติม -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="microchip_id" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-microchip me-1"></i>หมายเลขไมโครชิป
+                                    </label>
+                                    <input type="text" class="form-control" id="microchip_id" name="microchip_id" style="border:2px solid #bcd6f7;" placeholder="เช่น 123456789012345" value="{{ dog.microchip_id or '' }}" />
+                                    <small class="form-text text-muted">หมายเลขไมโครชิป (ถ้ามี)</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-smile me-1"></i>อารมณ์
+                                    </label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="temperament_calm" name="temperament" value="สงบ" {% if dog.temperament and 'สงบ' in dog.temperament %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="temperament_calm">สงบ</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="temperament_energetic" name="temperament" value="กระตือรือร้น" {% if dog.temperament and 'กระตือรือร้น' in dog.temperament %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="temperament_energetic">กระตือรือร้น</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="temperament_friendly" name="temperament" value="เป็นมิตร" {% if dog.temperament and 'เป็นมิตร' in dog.temperament %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="temperament_friendly">เป็นมิตร</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="temperament_shy" name="temperament" value="ขี้อาย" {% if dog.temperament and 'ขี้อาย' in dog.temperament %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="temperament_shy">ขี้อาย</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="temperament_aggressive" name="temperament" value="ก้าวร้าว" {% if dog.temperament and 'ก้าวร้าว' in dog.temperament %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="temperament_aggressive">ก้าวร้าว</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="temperament_playful" name="temperament" value="ชอบเล่น" {% if dog.temperament and 'ชอบเล่น' in dog.temperament %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="temperament_playful">ชอบเล่น</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="temperament_independent" name="temperament" value="เป็นอิสระ" {% if dog.temperament and 'เป็นอิสระ' in dog.temperament %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="temperament_independent">เป็นอิสระ</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="temperament_loyal" name="temperament" value="ซื่อสัตย์" {% if dog.temperament and 'ซื่อสัตย์' in dog.temperament %}checked{% endif %} style="border:2px solid #bcd6f7;">
+                                        <label class="form-check-label" for="temperament_loyal">ซื่อสัตย์</label>
+                                    </div>
+                                    <small class="form-text text-muted">ลักษณะอารมณ์ของสุนัข (สามารถเลือกได้หลายข้อ)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="found_location" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-map-marker-alt me-1"></i>สถานที่พบ
+                                    </label>
+                                    <input type="text" class="form-control" id="found_location" name="found_location" style="border:2px solid #bcd6f7;" placeholder="เช่น ถนนสุขุมวิท, สวนลุมพินี" value="{{ dog.found_location or '' }}" />
+                                    <small class="form-text text-muted">สถานที่ที่พบสุนัข</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="found_date" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-calendar-alt me-1"></i>วันที่พบ
+                                    </label>
+                                    <input type="date" class="form-control" id="found_date" name="found_date" style="border:2px solid #bcd6f7;" value="{{ dog.found_date or '' }}" />
+                                    <small class="form-text text-muted">วันที่พบสุนัข</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="special_needs" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-wheelchair me-1"></i>ความต้องการพิเศษ
+                                    </label>
+                                    <textarea class="form-control" id="special_needs" name="special_needs" rows="2" style="border:2px solid #bcd6f7;" placeholder="ความต้องการพิเศษในการดูแล">{{ dog.special_needs or '' }}</textarea>
+                                    <small class="form-text text-muted">ความต้องการพิเศษในการดูแล (ถ้ามี)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label for="story" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-book me-1"></i>เรื่องราว
+                                    </label>
+                                    <textarea class="form-control" id="story" name="story" rows="3" style="border:2px solid #bcd6f7;" placeholder="เรื่องราวหรือประวัติของสุนัข">{{ dog.story or '' }}</textarea>
+                                    <small class="form-text text-muted">เรื่องราวหรือประวัติของสุนัข</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ข้อมูลการพบหมอ -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="vet_visit" class="form-label" style="color:var(--primary-blue);font-weight:600;">
+                                        <i class="fas fa-user-md me-1"></i>วันพบหมอล่าสุด
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="date" class="form-control" id="vet_visit" name="vet_visit" value="{{ dog.vet_visit }}" style="border:2px solid #bcd6f7;">
+                                        <button type="button" class="btn btn-outline-secondary" id="clear_vet_visit" style="border:2px solid #bcd6f7; border-left: none;">
+                                            <i class="fas fa-times"></i> ไม่มีนัด
+                                        </button>
+                                    </div>
+                                    <small class="form-text text-muted">วันที่พบสัตวแพทย์ล่าสุด</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="next_vet_visit" class="form-label" style="color:var(--primary-blue);font-weight:600;">
+                                        <i class="fas fa-calendar-check me-1"></i>วันพบหมอครั้งถัดไป
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="date" class="form-control" id="next_vet_visit" name="next_vet_visit" value="{{ dog.next_vet_visit }}" style="border:2px solid #bcd6f7;">
+                                        <button type="button" class="btn btn-outline-secondary" id="clear_next_vet_visit" style="border:2px solid #bcd6f7; border-left: none;">
+                                            <i class="fas fa-times"></i> ไม่มีนัด
+                                        </button>
+                                    </div>
+                                    <small class="form-text text-muted">วันที่ควรพบสัตวแพทย์ครั้งถัดไป</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label for="vet_visit_reason" class="form-label" style="color:var(--primary-blue);font-weight:600;">
+                                        <i class="fas fa-stethoscope me-1"></i>เหตุผลการพบหมอ
+                                    </label>
+                                    <input type="text" class="form-control" id="vet_visit_reason" name="vet_visit_reason" style="border:2px solid #bcd6f7;" placeholder="เช่น ตรวจสุขภาพ, รักษาโรค" value="{{ dog.vet_visit_reason or '' }}" />
+                                    <small class="form-text text-muted">เหตุผลการพบหมอ (ถ้ามี)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- การแจ้งเตือนพบหมอ -->
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="vet_reminder" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-bell me-1"></i>แจ้งเตือนพบหมอล่วงหน้า
+                                    </label>
+                                    <select class="form-select" id="vet_reminder" name="vet_reminder" style="border:2px solid #bcd6f7;">
+                                        <option value="">ไม่แจ้งเตือน</option>
+                                        <option value="1" {% if dog.vet_reminder == '1' %}selected{% endif %}>1 วัน</option>
+                                        <option value="3" {% if dog.vet_reminder == '3' %}selected{% endif %}>3 วัน</option>
+                                        <option value="7" {% if dog.vet_reminder == '7' %}selected{% endif %}>1 สัปดาห์</option>
+                                        <option value="14" {% if dog.vet_reminder == '14' %}selected{% endif %}>2 สัปดาห์</option>
+                                        <option value="30" {% if dog.vet_reminder == '30' %}selected{% endif %}>1 เดือน</option>
+                                    </select>
+                                    <small class="form-text text-muted">เลือกเวลาที่ต้องการให้แจ้งเตือนก่อนวันพบหมอ</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="vet_reminder_type" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-users me-1"></i>ผู้รับการแจ้งเตือนพบหมอ
+                                    </label>
+                                    <select class="form-select" id="vet_reminder_type" name="vet_reminder_type" style="border:2px solid #bcd6f7;">
+                                        <option value="" {% if not dog.vet_reminder_type %}selected{% endif %}>ไม่มีแจ้งเตือน</option>
+                                        <option value="owner" {% if dog.vet_reminder_type == 'owner' %}selected{% endif %}>เจ้าของสุนัข</option>
+                                        <option value="staff" {% if dog.vet_reminder_type == 'staff' %}selected{% endif %}>เจ้าหน้าที่</option>
+                                        <option value="vet" {% if dog.vet_reminder_type == 'vet' %}selected{% endif %}>สัตวแพทย์</option>
+                                        <option value="volunteer" {% if dog.vet_reminder_type == 'volunteer' %}selected{% endif %}>อาสาสมัคร</option>
+                                        <option value="custom" {% if dog.vet_reminder_type == 'custom' %}selected{% endif %}>กำหนดเอง</option>
+                                    </select>
+                                    <small class="form-text text-muted">เลือกประเภทผู้รับการแจ้งเตือน</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="vet_reminder_email" class="form-label" style="color:#03418a;font-weight:600;">
+                                        <i class="fas fa-envelope me-1"></i>อีเมลแจ้งเตือนพบหมอ
+                                    </label>
+                                    <input type="text" class="form-control" id="vet_reminder_email" name="vet_reminder_email" value="{{ dog.vet_reminder_email or '' }}" style="border:2px solid #bcd6f7;" placeholder="example@email.com">
+                                    <small class="form-text text-muted">อีเมลที่จะส่งการแจ้งเตือนพบหมอ (คั่นด้วยเครื่องหมายจุลภาค เช่น email1@example.com, email2@example.com)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+
+                <div class="d-flex justify-content-end gap-3 mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>บันทึกการแก้ไข
+                    </button>
+                    <a href="{{ url_for('manage_dogs') }}" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>ยกเลิก
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal สำหรับ crop/rotate/zoom -->
+    <div class="modal fade" id="cropperModal" tabindex="-1" aria-labelledby="cropperModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cropperModalLabel">จัดการรูปภาพ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div id="cropper-container" style="max-height: 400px; overflow: hidden;">
+                                <img id="cropper-image" src="" alt="Image to crop" style="max-width: 100%;">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">หมุน</label>
+                                <div class="btn-group w-100" role="group">
+                                    <button type="button" class="btn btn-outline-secondary" id="rotate-left">↶</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="rotate-right">↷</button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">ซูม</label>
+                                <input type="range" class="form-range" id="zoom-slider" min="0.5" max="2" step="0.1" value="1">
+                            </div>
+                            <div class="mb-3">
+                                <button type="button" class="btn btn-primary w-100" id="apply-crop">ใช้การแก้ไข</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+    <script>
+        let cropper = null;
+        let originalImageData = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-dismiss flash messages
+            const flashMessages = document.querySelectorAll('.alert');
+            flashMessages.forEach(function(message) {
+                setTimeout(function() {
+                    if (message.parentNode) {
+                        message.parentNode.removeChild(message);
+                    }
+                }, 2000); // 2 seconds
+            });
+
+            // Handle image loading errors
+            const currentImage = document.querySelector('.current-image');
+            if (currentImage) {
+                currentImage.addEventListener('error', function() {
+                    this.src = '/static/images/default-dog.jpg';
+                });
+            }
+
+            // Image preview functionality
+            const imageInput = document.getElementById('image');
+            const preview = document.getElementById('preview');
+            const imagePreviewContainer = document.getElementById('image-preview-container');
+            const editImageBtn = document.getElementById('edit-image-btn');
+            const removeImageBtn = document.getElementById('remove-image-btn');
+
+            imageInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.src = e.target.result;
+                        imagePreviewContainer.style.display = 'block';
+                        originalImageData = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Remove image functionality
+            removeImageBtn.addEventListener('click', function() {
+                imageInput.value = '';
+                imagePreviewContainer.style.display = 'none';
+                preview.src = '#';
+                originalImageData = null;
+            });
+
+            // Edit image functionality
+            editImageBtn.addEventListener('click', function() {
+                if (originalImageData) {
+                    document.getElementById('cropper-image').src = originalImageData;
+                    const cropperModal = new bootstrap.Modal(document.getElementById('cropperModal'));
+                    cropperModal.show();
+
+                    // Initialize cropper after modal is shown
+                    setTimeout(() => {
+                        if (cropper) {
+                            cropper.destroy();
+                        }
+
+                        const image = document.getElementById('cropper-image');
+                        cropper = new Cropper(image, {
+                            aspectRatio: 1,
+                            viewMode: 1,
+                            dragMode: 'move',
+                            autoCropArea: 1,
+                            restore: false,
+                            guides: true,
+                            center: true,
+                            highlight: false,
+                            cropBoxMovable: true,
+                            cropBoxResizable: true,
+                            toggleDragModeOnDblclick: false,
+                        });
+                    }, 500);
+                }
+            });
+
+            // Rotate buttons
+            document.getElementById('rotate-left').addEventListener('click', function() {
+                if (cropper) {
+                    cropper.rotate(-90);
+                }
+            });
+
+            document.getElementById('rotate-right').addEventListener('click', function() {
+                if (cropper) {
+                    cropper.rotate(90);
+                }
+            });
+
+            // Zoom slider
+            document.getElementById('zoom-slider').addEventListener('input', function(e) {
+                if (cropper) {
+                    cropper.zoomTo(e.target.value);
+                }
+            });
+
+            // Apply crop button
+            document.getElementById('apply-crop').addEventListener('click', function() {
+                if (cropper) {
+                    const canvas = cropper.getCroppedCanvas({
+                        width: 400,
+                        height: 400,
+                        imageSmoothingEnabled: true,
+                        imageSmoothingQuality: 'high',
+                    });
+
+                    if (canvas) {
+                        const croppedImageData = canvas.toDataURL('image/jpeg', 0.8);
+                        preview.src = croppedImageData;
+
+                        // Convert canvas to blob and update file input
+                        canvas.toBlob(function(blob) {
+                            const file = new File([blob], 'cropped-image.jpg', {
+                                type: 'image/jpeg'
+                            });
+                            const dataTransfer = new DataTransfer();
+                            dataTransfer.items.add(file);
+                            imageInput.files = dataTransfer.files;
+                        }, 'image/jpeg', 0.8);
+                    }
+
+                    // Close modal
+                    const cropperModal = bootstrap.Modal.getInstance(document.getElementById('cropperModal'));
+                    cropperModal.hide();
+                }
+            });
+
+            // Reset zoom slider when modal is hidden
+            document.getElementById('cropperModal').addEventListener('hidden.bs.modal', function() {
+                document.getElementById('zoom-slider').value = 1;
+                if (cropper) {
+                    cropper.destroy();
+                    cropper = null;
+                }
+            });
+        });
+
+
+        // ฟังก์ชันสำหรับอัปเดตสถานะการฉีดวัคซีนแบบ real-time
+        function updateVaccineStatus() {
+            const vaccineShotInput = document.getElementById('vaccine_shot');
+            const vaccineShotCount = parseInt(vaccineShotInput.value) || 0;
+
+            let statusHtml = '';
+            if (vaccineShotCount >= 3) {
+                statusHtml = `
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success me-2">ฉีดวัคซีนครบ</span>
+                        <span class="text-success fw-bold">${vaccineShotCount} เข็ม</span>
+                    </div>
+                `;
+            } else if (vaccineShotCount > 0) {
+                const remaining = 3 - vaccineShotCount;
+                statusHtml = `
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-warning text-dark me-2">ฉีดวัคซีนไม่ครบ</span>
+                        <span class="text-warning fw-bold">ฉีดแล้ว ${vaccineShotCount} เข็ม</span>
+                    </div>
+                    <div class="mt-2">
+                        <small class="text-muted">ยังเหลือ <strong>${remaining} เข็ม</strong> ถึงจะครบ</small>
+                    </div>
+                `;
+            } else {
+                statusHtml = `
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-danger me-2">ยังไม่ได้ฉีดวัคซีน</span>
+                        <span class="text-danger fw-bold">0 เข็ม</span>
+                    </div>
+                    <div class="mt-2">
+                        <small class="text-muted">ต้องฉีด <strong>3 เข็ม</strong> ให้ครบ</small>
+                    </div>
+                `;
+            }
+
+            // อัปเดตสถานะการฉีดวัคซีน
+            const vaccineStatusDiv = document.querySelector('.vaccine-status-display');
+            if (vaccineStatusDiv) {
+                vaccineStatusDiv.innerHTML = statusHtml;
+            }
+        }
+
+        // เพิ่ม event listener สำหรับฟิลด์จำนวนเข็มวัคซีน
+        document.getElementById('vaccine_shot').addEventListener('input', updateVaccineStatus);
+        document.getElementById('vaccine_shot').addEventListener('change', updateVaccineStatus);
+
+        // ฟังก์ชันสำหรับปุ่ม "ไม่มีนัด" - วันพบหมอล่าสุด
+        document.getElementById('clear_vet_visit').addEventListener('click', function() {
+            const vetVisitInput = document.getElementById('vet_visit');
+            vetVisitInput.value = '';
+
+            // เปลี่ยนสีปุ่มเพื่อแสดงสถานะ
+            this.style.backgroundColor = '#dc3545';
+            this.style.color = 'white';
+            this.style.borderColor = '#dc3545';
+
+            // เปลี่ยนข้อความ
+            this.innerHTML = '<i class="fas fa-check"></i> ไม่มีนัด';
+
+            // รีเซ็ตเมื่อมีการเลือกวันที่ใหม่
+            vetVisitInput.addEventListener('change', function() {
+                const clearBtn = document.getElementById('clear_vet_visit');
+                clearBtn.style.backgroundColor = '';
+                clearBtn.style.color = '';
+                clearBtn.style.borderColor = '';
+                clearBtn.innerHTML = '<i class="fas fa-times"></i> ไม่มีนัด';
+            });
+        });
+
+        // ฟังก์ชันสำหรับปุ่ม "ไม่มีนัด" - วันพบหมอครั้งถัดไป
+        document.getElementById('clear_next_vet_visit').addEventListener('click', function() {
+            const nextVetVisitInput = document.getElementById('next_vet_visit');
+            nextVetVisitInput.value = '';
+
+            // เปลี่ยนสีปุ่มเพื่อแสดงสถานะ
+            this.style.backgroundColor = '#dc3545';
+            this.style.color = 'white';
+            this.style.borderColor = '#dc3545';
+
+            // เปลี่ยนข้อความ
+            this.innerHTML = '<i class="fas fa-check"></i> ไม่มีนัด';
+
+            // รีเซ็ตเมื่อมีการเลือกวันที่ใหม่
+            nextVetVisitInput.addEventListener('change', function() {
+                const clearBtn = document.getElementById('clear_next_vet_visit');
+                clearBtn.style.backgroundColor = '';
+                clearBtn.style.color = '';
+                clearBtn.style.borderColor = '';
+                clearBtn.innerHTML = '<i class="fas fa-times"></i> ไม่มีนัด';
+            });
+        });
+
+        // ฟังก์ชันสำหรับปุ่ม "ไม่มีนัด" - วันฉีดวัคซีนครั้งถัดไป
+        document.getElementById('clear_next_vaccine_date').addEventListener('click', function() {
+            const nextVaccineDateInput = document.getElementById('next_vaccine_date');
+            nextVaccineDateInput.value = '';
+
+            // เปลี่ยนสีปุ่มเพื่อแสดงสถานะ
+            this.style.backgroundColor = '#dc3545';
+            this.style.color = 'white';
+            this.style.borderColor = '#dc3545';
+
+            // เปลี่ยนข้อความ
+            this.innerHTML = '<i class="fas fa-check"></i> ไม่มีนัด';
+
+            // รีเซ็ตเมื่อมีการเลือกวันที่ใหม่
+            nextVaccineDateInput.addEventListener('change', function() {
+                const clearBtn = document.getElementById('clear_next_vaccine_date');
+                clearBtn.style.backgroundColor = '';
+                clearBtn.style.color = '';
+                clearBtn.style.borderColor = '';
+                clearBtn.innerHTML = '<i class="fas fa-times"></i> ไม่มีนัด';
+            });
+        });
+
+        // เพิ่ม debugging สำหรับฟอร์ม
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('editDogForm');
+            if (form) {
+                console.log('Form found:', form);
+
+                form.addEventListener('submit', function(e) {
+                    console.log('Form submitting...');
+
+                    // ตรวจสอบเฉพาะข้อมูลที่จำเป็นจริงๆ
+                    const name = document.getElementById('name').value.trim();
+
+                    if (!name) {
+                        e.preventDefault();
+                        alert('กรุณากรอกชื่อหมา');
+                        return false;
+                    }
+
+                    console.log('Form validation passed, submitting...');
+                    return true;
+                });
+            } else {
+                console.error('Form not found!');
+            }
+        });
+    </script>
+</body>
+
+</html>

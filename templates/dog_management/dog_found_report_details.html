@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>รายละเอียดรายงานหมาพบ | ระบบดูแลหมาจร</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/common-ui.css') }}" rel="stylesheet">
+    <style>
+        /* Page-specific styles only */
+        
+        body {
+            background-color: var(--bg-primary);
+            font-family: "Kanit", sans-serif;
+        }
+        
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background-color: var(--sidebar-color);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 15px 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: #154a96;
+            color: #ffc107;
+        }
+        
+        .content {
+            margin-left: 240px;
+            padding: 30px;
+        }
+        
+        .top-bar {
+            background-color: var(--sidebar-color);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 0px !important;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            width: calc(100vw - 240px);
+            margin-left: -30px;
+            margin-right: -30px;
+            margin-top: -30px;
+            padding-left: 60px;
+            padding-right: 60px;
+        }
+        
+        .fs-4 {
+            font-size: 2rem;
+            font-weight: 600;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+        
+        .card-title {
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+        
+        .form-card {
+            max-width: 650px;
+            margin: auto;
+            padding: 30px;
+            background: var(--white);
+            border-radius: 0px !important;
+            box-shadow: 0 8px 20px rgba(5, 44, 101, 0.15);
+        }
+        
+        .form-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .form-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+        
+        .form-label {
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+        
+        input.form-control:focus,
+        select.form-select:focus,
+        textarea.form-control:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 0.2rem rgba(5, 44, 101, 0.2);
+        }
+        
+        .info-card {
+            background-color: var(--white);
+            border-radius: 0px !important;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(5, 44, 101, 0.15);
+            margin-bottom: 20px;
+            border: 2px solid #bcd6f7;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .info-card h5 {
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        /* Override Bootstrap border-radius */
+        
+        .card,
+        .card-header,
+        .card-body {
+            border-radius: 0px !important;
+        }
+        
+        .btn {
+            border-radius: 0px !important;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-blue);
+            border-color: var(--primary-blue);
+        }
+        
+        .btn-primary:hover {
+            background-color: #052c65;
+            border-color: #052c65;
+        }
+        
+        .btn-secondary {
+            background-color: #eaf2fc;
+            color: var(--primary-blue);
+            border: 2px solid #bcd6f7;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #d6e7fa;
+            color: var(--primary-blue);
+        }
+        
+        .alert {
+            border-radius: 0px !important;
+        }
+        
+        .shadow-sm {
+            border-radius: 0px !important;
+        }
+        /* Card styling like add_dog */
+        
+        .card {
+            border: 2px solid #bcd6f7;
+            border-radius: 0px !important;
+        }
+        
+        .card-header {
+            background-color: #eaf2fc;
+            border-bottom: 2px solid #bcd6f7;
+            padding: 15px 20px;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .card-header h5 {
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin: 0;
+        }
+        /* Form control styling like add_dog */
+        
+        .form-control {
+            border: 2px solid #bcd6f7;
+        }
+        
+        .form-select {
+            border: 2px solid #bcd6f7;
+        }
+        
+        .form-label {
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+        /* Table styling like manage_dogs */
+        
+        .dogs-table {
+            table-layout: fixed;
+            width: 100%;
+        }
+        
+        .dogs-table th {
+            background: var(--main-color);
+            color: var(--white);
+            border: 2px solid var(--sidebar-color);
+            font-weight: 600;
+            padding: 12px 8px;
+            text-align: center;
+            border-radius: 0px !important;
+            white-space: normal;
+            word-wrap: break-word;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.85rem;
+        }
+        
+        .dogs-table td {
+            vertical-align: middle;
+            padding: 12px 8px;
+            white-space: normal;
+            word-wrap: break-word;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border: 2px solid #dee2e6;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .dogs-table tr:hover {
+            background-color: rgba(5, 44, 101, 0.05);
+        }
+        
+        .dogs-table tbody tr {
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .dogs-table tbody tr:last-child {
+            border-bottom: none;
+        }
+        /* Table responsive with horizontal scroll */
+        
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #dee2e6;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: var(--main-color);
+            border-radius: 0px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: var(--main-color-dark);
+        }
+        /* Section title styling like manage_dogs */
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--sidebar-color));
+            color: white;
+            border-radius: 0px !important;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .section-title i {
+            font-size: 1.3rem;
+        }
+        
+        .content-section {
+            margin-bottom: 30px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: var(--text-color);
+            min-width: 120px;
+        }
+        
+        .info-value {
+            color: #666;
+            text-align: right;
+            flex: 1;
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 0px !important;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .status-received {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-completed {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .status-failed {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        /* Enhanced Button Styles */
+        
+        .btn-rescue-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-rescue-success:hover {
+            background: linear-gradient(135deg, #218838, #1ea085);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-rescue-danger {
+            background: linear-gradient(135deg, #dc3545, #e74c3c);
+            border: none;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-rescue-danger:hover {
+            background: linear-gradient(135deg, #c82333, #c0392b);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+        
+        .btn-rescue-info {
+            background: linear-gradient(135deg, #17a2b8, #3498db);
+            border: none;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-rescue-info:hover {
+            background: linear-gradient(135deg, #138496, #2980b9);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+        }
+        
+        .btn-rescue-warning {
+            background: linear-gradient(135deg, #ffc107, #f39c12);
+            border: none;
+            color: #212529;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-rescue-warning:hover {
+            background: linear-gradient(135deg, #e0a800, #e67e22);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+        }
+        /* Status Badge Enhancements */
+        
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-badge i {
+            font-size: 1rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .action-buttons .btn {
+            min-width: 160px;
+            padding: 12px 20px;
+            font-weight: 600;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .action-buttons .btn i {
+            font-size: 1.1rem;
+        }
+        /* Section Title Enhancements */
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .section-title i {
+            font-size: 1.3rem;
+        }
+        /* Info Card Enhancements */
+        
+        .info-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .info-card h5 {
+            color: #495057;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-card h5 i {
+            color: #007bff;
+            font-size: 1.2rem;
+        }
+        
+        .image-gallery {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px dashed #dee2e6;
+        }
+        
+        .gallery-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: auto;
+            max-height: 500px;
+            object-fit: contain;
+            background: white;
+            display: block;
+        }
+        
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            color: white;
+            padding: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .image-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .image-actions .btn {
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column">
+        <div class="p-3 fs-4 border-bottom"><i class="fas fa-dog me-2"></i>เจ้าหน้าที่</div>
+        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}"><i class="fas fa-chart-line me-2"></i>Dashboard</a>
+        <a href="{{ url_for('manage_dogs') }}" class="{% if request.endpoint == 'manage_dogs' %}active{% endif %}"><i class="fas fa-dog me-2"></i>จัดการหมา</a>
+        <a href="{{ url_for('adopted_dogs') }}" class="{% if request.endpoint == 'adopted_dogs' %}active{% endif %}"><i class="fas fa-heart me-2"></i>หมาที่รับเลี้ยงแล้ว</a>
+        <a href="{{ url_for('add_dog') }}" class="{% if request.endpoint == 'add_dog' %}active{% endif %}"><i class="fas fa-plus-circle me-2"></i>เพิ่มหมาใหม่</a>
+        <a href="{{ url_for('adoption_requests_page') }}" class="{% if request.endpoint == 'adoption_requests_page' %}active{% endif %}"><i class="fas fa-hand-holding-heart me-2"></i>คำขอรับเลี้ยง</a>
+        <a href="{{ url_for('manage_donations') }}" class="{% if request.endpoint == 'manage_donations' %}active{% endif %}"><i class="fas fa-coins me-2"></i>บริจาคที่รออนุมัติ</a>
+        <a href="{{ url_for('dog_found_reports') }}" class="{% if request.endpoint == 'dog_found_reports' %}active{% endif %}"><i class="fas fa-map-marker-alt me-2"></i>รายงานหมาพบ</a>
+        <a href="{{ url_for('manage_user_permissions') }}" class="{% if request.endpoint == 'manage_user_permissions' %}active{% endif %}"><i class="fas fa-user-shield me-2"></i>สิทธิ์ผู้ใช้</a>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Top Bar -->
+        <div class="top-bar d-flex justify-content-between align-items-center mb-4">
+            <div class="fs-5"><i class="fas fa-map-marker-alt me-2"></i>รายละเอียดรายงานหมาพบ #{{ report.id }}</div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm" style="min-width: 120px;">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </a>
+            </div>
+        </div>
+
+        <!-- Back Button and Actions -->
+        <div class="content-section">
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="{{ url_for('dog_found_reports') }}" class="btn-custom">
+                    <i class="fas fa-arrow-left me-2"></i>กลับไปรายการรายงาน
+                </a>
+            </div>
+        </div>
+
+        <!-- Report Information -->
+        <div class="row">
+            <!-- ข้อมูลผู้รายงาน -->
+            <div class="col-md-6">
+                <div class="info-card">
+                    <h5>
+                        <i class="fas fa-user"></i> ข้อมูลผู้รายงาน
+                    </h5>
+                    <div class="info-item">
+                        <span class="info-label">ชื่อ:</span>
+                        <span class="info-value">{{ report.reporter_name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">เบอร์โทรศัพท์:</span>
+                        <span class="info-value">{{ report.reporter_phone }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">อีเมล:</span>
+                        <span class="info-value">{{ report.reporter_email or '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">วันที่รายงาน:</span>
+                        <span class="info-value">{{ report.created_at.strftime('%d/%m/%Y %H:%M') if report.created_at else '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ข้อมูลสถานะ -->
+            <div class="col-md-6">
+                <div class="info-card">
+                    <h5>
+                        <i class="fas fa-info-circle"></i> สถานะรายงาน
+                    </h5>
+                    <div class="info-item">
+                        <span class="info-label">สถานะ:</span>
+                        <span class="info-value">
+                            {% if report.status.name == 'รอดำเนินการ' or report.status.name == 'รอดำเนินการ-รายงาน' %}
+                                <span class="status-badge status-pending">
+                                    <i class="fas fa-clock"></i>รอดำเนินการ
+                                </span> {% elif report.status.name == 'รับแล้ว' %}
+                        <span class="status-badge status-received">
+                                    <i class="fas fa-check"></i>รับแล้ว
+                                </span> {% elif report.status.name == 'อนุมัติแล้ว' %}
+                        <span class="status-badge status-received">
+                                    <i class="fas fa-check"></i>รับแล้ว
+                                </span> {% elif report.status.name == 'กำลังช่วยเหลือ' %}
+                        <span class="status-badge status-rescuing">
+                                    <i class="fas fa-ambulance"></i>{{ report.status.name }}
+                                </span> {% elif report.status.name == 'ช่วยสำเร็จ' %}
+                        <span class="status-badge status-rescued">
+                                    <i class="fas fa-check-circle"></i>{{ report.status.name }}
+                                </span> {% elif report.status.name == 'ช่วยเหลือไม่สำเร็จ' %}
+                        <span class="status-badge status-failed">
+                                    <i class="fas fa-times-circle"></i>{{ report.status.name }}
+                                </span> {% elif report.status.name == 'ปฏิเสธแล้ว' %}
+                        <span class="status-badge status-rejected">
+                                    <i class="fas fa-times"></i>{{ report.status.name }}
+                                </span> {% elif report.status.name == 'เสร็จสิ้น' %}
+                        <span class="status-badge status-completed">
+                                    <i class="fas fa-flag-checkered"></i>เสร็จสิ้น
+                                </span> {% else %}
+                        <span class="status-badge status-pending">
+                                    <i class="fas fa-clock"></i>รอดำเนินการ
+                                </span> {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">ผู้รับ:</span>
+                        <span class="info-value">
+                            {% if report.status and report.status.name in ['received', 'รับแล้ว', 'approved', 'รับแล้ว', 'completed', 'เสร็จสิ้น'] %}
+                                {% if report.received_by %}
+                                    {{ report.received_by.full_name or report.received_by.username or 'เจ้าหน้าที่' }}
+                                {% else %}
+                                    เจ้าหน้าที่
+                                {% endif %}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">ผู้อนุมัติ:</span>
+                        <span class="info-value">
+                            {% if report.status and report.status.name in ['received', 'รับแล้ว', 'approved', 'รับแล้ว', 'completed', 'เสร็จสิ้น'] %}
+                                {% if report.received_by %}
+                                    {{ report.received_by.full_name or report.received_by.username or 'เจ้าหน้าที่' }}
+                                {% else %}
+                                    เจ้าหน้าที่
+                                {% endif %}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">หมายเหตุ:</span>
+                        <span class="info-value">{{ report.additional_info or '-' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ข้อมูลหมาจร -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-dog"></i> ข้อมูลหมาจรที่พบ
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="info-card">
+                        <h5>
+                            <i class="fas fa-map-marker-alt"></i> สถานที่พบ
+                        </h5>
+                        <div class="info-item">
+                            <span class="info-label">สถานที่:</span>
+                            <span class="info-value">{{ report.location.name if report.location else 'ไม่ระบุ' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">รายละเอียด:</span>
+                            <span class="info-value">{{ report.found_location or '-' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">พิกัด:</span>
+                            <span class="info-value">
+                                {% if report.latitude and report.longitude %}
+                                    {{ report.latitude }}, {{ report.longitude }}
+                                {% else %}
+                                    ไม่ระบุ
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-card">
+                        <h5>
+                            <i class="fas fa-info"></i> ลักษณะหมาจร
+                        </h5>
+                        <div class="info-item">
+                            <span class="info-label">สี:</span>
+                            <span class="info-value">{{ report.dog_color or '-' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">ขนาด:</span>
+                            <span class="info-value">{{ report.dog_size or '-' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">สภาพ:</span>
+                            <span class="info-value">{{ report.dog_condition or '-' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">ข้อมูลเพิ่มเติม:</span>
+                            <span class="info-value">{{ report.additional_info or '-' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h5>
+                    <i class="fas fa-file-alt"></i> รายละเอียดเพิ่มเติม
+                </h5>
+                <div class="info-item">
+                    <span class="info-label">คำอธิบาย:</span>
+                    <span class="info-value">{{ report.dog_description or '-' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">ข้อมูลเพิ่มเติม:</span>
+                    <span class="info-value">{{ report.additional_info or '-' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- รูปภาพ -->
+        {% if report.image %}
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-images"></i> รูปภาพหมาจรที่พบ
+            </div>
+
+            <div class="image-gallery">
+                <div class="gallery-item">
+                    <img src="{{ url_for('static', filename='uploads/' + report.image) }}" alt="รูปภาพหมาจรที่พบ" id="mainImage" onclick="openImageModal(this.src)">
+                    <div class="gallery-overlay">
+                        <i class="fas fa-camera me-1"></i> รูปหมาจรที่พบ
+                        <br>
+                        <small><i class="fas fa-expand me-1"></i>คลิกเพื่อดูขนาดเต็ม</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="image-actions">
+                <button type="button" class="btn btn-outline-primary" data-image-url="{{ url_for('static', filename='uploads/' + report.image) }}" onclick="openImageModal(this.dataset.imageUrl)">
+                    <i class="fas fa-expand me-1"></i>ดูขนาดเต็ม
+                </button>
+                <button type="button" class="btn btn-outline-secondary" data-image-url="{{ url_for('static', filename='uploads/' + report.image) }}" data-image-name="{{ report.image }}" onclick="downloadImage(this.dataset.imageUrl, this.dataset.imageName)">
+                    <i class="fas fa-download me-1"></i>ดาวน์โหลด
+                </button>
+            </div>
+        </div>
+        {% else %}
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-images"></i> รูปภาพหมาจร
+            </div>
+            <div class="text-center py-5">
+                <i class="fas fa-image fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">ไม่มีรูปภาพ</h5>
+                <p class="text-muted">รายงานนี้ไม่มีรูปภาพแนบมา</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <!-- จัดการรายงาน -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-cogs"></i> จัดการรายงาน
+            </div>
+
+            <!-- Admin Notes Input -->
+            <div class="mb-3">
+                <label for="admin_notes" class="form-label">หมายเหตุการจัดการ</label>
+                <textarea class="form-control" id="admin_notes" rows="3" placeholder="กรุณาระบุหมายเหตุการจัดการรายงาน..."></textarea>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <!-- ปุ่มปฏิเสธ - แสดงเมื่อสถานะไม่ใช่ "ปฏิเสธแล้ว" หรือ "เสร็จสิ้น" -->
+                {% if not report.status or report.status.name not in ['ปฏิเสธแล้ว', 'เสร็จสิ้น'] %}
+                <button class="btn btn-danger" onclick="updateReportStatus('ปฏิเสธแล้ว')">
+                    <i class="fas fa-times me-1"></i>ปฏิเสธ
+                </button> {% endif %}
+
+
+                <!-- ปุ่มกลับสถานะ - แสดงเมื่อสถานะไม่ใช่ "รอดำเนินการ" -->
+                {% if report.status and report.status.name != 'รอดำเนินการ' %}
+                <button class="btn btn-warning" onclick="updateReportStatus('รอดำเนินการ')">
+                    <i class="fas fa-undo me-1"></i>กลับสถานะ
+                </button> {% endif %}
+
+                <!-- ปุ่มดำเนินการเสร็จสิ้น - แสดงเมื่อสถานะไม่ใช่ "เสร็จสิ้น" -->
+                {% if not report.status or report.status.name != 'เสร็จสิ้น' %}
+                <button class="btn btn-info" onclick="updateReportStatus('เสร็จสิ้น')">
+                    <i class="fas fa-check-circle me-1"></i>ดำเนินการเสร็จสิ้น
+                </button> {% endif %}
+
+                <button class="btn btn-danger" onclick="deleteReport()">
+                    <i class="fas fa-trash me-1"></i>ลบรายงาน
+                </button>
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-info-circle"></i> ข้อมูลเพิ่มเติม
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="info-card">
+                        <h5>
+                            <i class="fas fa-clock"></i> ข้อมูลเวลา
+                        </h5>
+                        <div class="info-item">
+                            <span class="info-label">สร้างเมื่อ:</span>
+                            <span class="info-value">{{ report.created_at.strftime('%d/%m/%Y %H:%M') if report.created_at else '-' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">อัปเดตล่าสุด:</span>
+                            <span class="info-value">{{ report.updated_at.strftime('%d/%m/%Y %H:%M') if report.updated_at else '-' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ตัวแปรสำหรับ report ID
+        const reportId = parseInt('{{ report.id }}');
+
+        // Event delegation for action buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('[data-action]')) {
+                    const button = e.target.closest('button');
+                    const action = button.getAttribute('data-action');
+                    const container = button.closest('.action-buttons');
+                    const reportId = container.getAttribute('data-report-id');
+
+                    switch (action) {
+                        case 'receive':
+                            receiveReport(reportId);
+                            break;
+                        case 'approve':
+                            approveRescue(reportId);
+                            break;
+                        case 'reject':
+                            rejectRescue(reportId);
+                            break;
+                        case 'start':
+                            startRescue(reportId);
+                            break;
+                        case 'complete-rescue':
+                            completeRescue(reportId);
+                            break;
+                        case 'failed':
+                            failedRescue(reportId);
+                            break;
+                        case 'complete':
+                            completeReport(reportId);
+                            break;
+                    }
+                }
+            });
+        });
+
+        function receiveReport(reportId) {
+            if (confirm('คุณต้องการรับรายงานนี้หรือไม่?')) {
+                fetch(`/dashboard/dog_found_reports/${reportId}/receive`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('รับรายงานเรียบร้อยแล้ว');
+                            location.reload();
+                        } else {
+                            alert('เกิดข้อผิดพลาด: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการรับรายงาน');
+                    });
+            }
+        }
+
+        function completeReport(reportId) {
+            const notes = prompt('กรุณาระบุหมายเหตุการเสร็จสิ้น:');
+            if (notes) {
+                fetch(`/dashboard/dog_found_reports/${reportId}/complete`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            notes: notes
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('เสร็จสิ้นรายงานเรียบร้อยแล้ว');
+                            location.reload();
+                        } else {
+                            alert('เกิดข้อผิดพลาด: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการเสร็จสิ้นรายงาน');
+                    });
+            }
+        }
+
+
+
+
+        function rejectRescue(reportId) {
+            const reason = prompt('กรุณาระบุเหตุผลในการปฏิเสธการช่วยเหลือ:');
+            if (reason) {
+                fetch(`/dashboard/dog_found_reports/${reportId}/reject`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            reason: reason
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('ปฏิเสธการช่วยเหลือเรียบร้อยแล้ว');
+                            location.reload();
+                        } else {
+                            alert('เกิดข้อผิดพลาด: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการปฏิเสธ');
+                    });
+            }
+        }
+
+        function startRescue(reportId) {
+            if (confirm('คุณต้องการเริ่มการช่วยเหลือหมาจรนี้หรือไม่?')) {
+                fetch(`/dashboard/dog_found_reports/${reportId}/start_rescue`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('เริ่มการช่วยเหลือเรียบร้อยแล้ว');
+                            location.reload();
+                        } else {
+                            alert('เกิดข้อผิดพลาด: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการเริ่มช่วยเหลือ');
+                    });
+            }
+        }
+
+        function completeRescue(reportId) {
+            const notes = prompt('กรุณาระบุรายละเอียดการช่วยเหลือที่สำเร็จ:');
+            if (notes) {
+                fetch(`/dashboard/dog_found_reports/${reportId}/complete_rescue`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            notes: notes
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('บันทึกการช่วยเหลือสำเร็จเรียบร้อยแล้ว');
+                            location.reload();
+                        } else {
+                            alert('เกิดข้อผิดพลาด: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการบันทึกการช่วยเหลือ');
+                    });
+            }
+        }
+
+        function failedRescue(reportId) {
+            const failureReason = prompt('กรุณาระบุเหตุผลที่การช่วยเหลือไม่สำเร็จ:');
+            if (failureReason) {
+                fetch(`/dashboard/dog_found_reports/${reportId}/failed_rescue`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            failure_reason: failureReason
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('บันทึกการช่วยเหลือไม่สำเร็จเรียบร้อยแล้ว');
+                            location.reload();
+                        } else {
+                            alert('เกิดข้อผิดพลาด: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการบันทึกการช่วยเหลือไม่สำเร็จ');
+                    });
+            }
+        }
+
+        // ฟังก์ชันใหม่สำหรับปุ่มแบบ donation_details
+        function updateReportStatus(status) {
+            const statusText = {
+                'รอดำเนินการ': 'เปลี่ยนกลับเป็นรอดำเนินการ',
+                'ปฏิเสธแล้ว': 'ปฏิเสธ',
+                'เสร็จสิ้น': 'ดำเนินการเสร็จสิ้น'
+            };
+
+            if (confirm(`คุณต้องการ${statusText[status]}รายงานนี้หรือไม่?`)) {
+                const adminNotes = document.getElementById('admin_notes').value;
+                const formData = new URLSearchParams();
+                formData.append('status', status);
+                formData.append('admin_notes', adminNotes);
+
+                fetch(`/dashboard/update_dog_found_status/{{ report.id }}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: formData
+                    })
+                    .then(response => {
+                        console.log('Response status:', response.status);
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Response data:', data);
+                        if (data.success) {
+                            // อัปเดตสถานะในหน้าแบบ real-time
+                            updateStatusDisplay(status);
+
+                            // ส่งสัญญาณให้หน้า dog_found_reports รีเฟรช
+                            localStorage.setItem('reportUpdated', 'true');
+
+                            // ส่ง message event
+                            if (window.opener) {
+                                window.opener.postMessage({
+                                    type: 'updateReportStatus',
+                                    reportId: '{{ report.id }}',
+                                    status: status
+                                }, '*');
+                            }
+
+                            // ถ้าเป็นสถานะ "เสร็จสิ้น" ให้อัปเดตหน้า dog_found_reports ด้วย
+                            if (status === 'เสร็จสิ้น') {
+                                updateDogFoundReportsPage('{{ report.id }}', 'เสร็จสิ้น');
+                            }
+
+                            alert(`การ${statusText[status]}รายงานสำเร็จแล้ว`);
+                        } else {
+                            console.error('Error response:', data);
+                            alert('เกิดข้อผิดพลาดในการอัปเดตสถานะ: ' + (data.error || 'ไม่ทราบสาเหตุ'));
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการอัปเดตสถานะ: ' + error.message);
+                    });
+            }
+        }
+
+        function updateStatusDisplay(newStatus) {
+            console.log('Updating status display to:', newStatus);
+            // อัปเดตสถานะในหน้า
+            const statusElement = document.querySelector('.status-badge');
+            console.log('Status element found:', statusElement);
+
+            if (statusElement) {
+                let statusClass = 'status-pending';
+                let iconClass = 'fas fa-clock';
+                let statusText = 'รอดำเนินการ';
+
+                if (newStatus === 'รอดำเนินการ' || newStatus === 'รอดำเนินการ-รายงาน') {
+                    statusClass = 'status-pending';
+                    iconClass = 'fas fa-clock';
+                    statusText = 'รอดำเนินการ';
+                } else if (newStatus === 'รับแล้ว') {
+                    statusClass = 'status-approved';
+                    iconClass = 'fas fa-check';
+                    statusText = 'รับแล้ว';
+                } else if (newStatus === 'รับแล้ว') {
+                    statusClass = 'status-received';
+                    iconClass = 'fas fa-check';
+                    statusText = 'รับแล้ว';
+                } else if (newStatus === 'ปฏิเสธแล้ว') {
+                    statusClass = 'status-rejected';
+                    iconClass = 'fas fa-times';
+                    statusText = 'ปฏิเสธแล้ว';
+                } else if (newStatus === 'กำลังช่วยเหลือ') {
+                    statusClass = 'status-rescuing';
+                    iconClass = 'fas fa-ambulance';
+                    statusText = 'กำลังช่วยเหลือ';
+                } else if (newStatus === 'เสร็จสิ้น') {
+                    statusClass = 'status-completed';
+                    iconClass = 'fas fa-flag-checkered';
+                    statusText = 'เสร็จสิ้น';
+                }
+
+                console.log('Setting status class:', statusClass, 'icon:', iconClass);
+                statusElement.className = `status-badge ${statusClass}`;
+                statusElement.innerHTML = `<i class="${iconClass}"></i>${statusText}`;
+                console.log('Status element updated:', statusElement.innerHTML);
+            } else {
+                console.error('Status element not found!');
+            }
+
+
+            // อัปเดตข้อมูลผู้จัดการ
+            updateManagerInfo(newStatus);
+
+            // ซ่อน/แสดงปุ่มตามสถานะใหม่
+            updateButtonVisibility(newStatus);
+        }
+
+
+        function updateManagerInfo(newStatus) {
+            // อัปเดตข้อมูลผู้จัดการตามสถานะ
+            const receiverElement = document.querySelector('.info-item:nth-child(2) .info-value');
+            const approverElement = document.querySelector('.info-item:nth-child(3) .info-value');
+
+            if (newStatus === 'รับแล้ว' || newStatus === 'รับแล้ว' || newStatus === 'เสร็จสิ้น') {
+                // แสดงข้อมูลเมื่อสถานะเป็น "รับแล้ว", "อนุมัติแล้ว", หรือ "เสร็จสิ้น"
+                if (receiverElement) {
+                    receiverElement.textContent = 'เจ้าหน้าที่';
+                }
+                if (approverElement) {
+                    approverElement.textContent = 'เจ้าหน้าที่';
+                }
+            } else {
+                // ซ่อนข้อมูลเมื่อสถานะเป็น "รอดำเนินการ" หรือ "ปฏิเสธแล้ว"
+                if (receiverElement) {
+                    receiverElement.textContent = '-';
+                }
+                if (approverElement) {
+                    approverElement.textContent = '-';
+                }
+            }
+        }
+
+        function updateButtonVisibility(status) {
+            // ซ่อนปุ่มดำเนินการเสร็จสิ้นเมื่อสถานะเป็น "เสร็จสิ้น"
+            const completeButton = document.querySelector('button[onclick*="เสร็จสิ้น"]');
+            if (completeButton) {
+                if (status === 'เสร็จสิ้น') {
+                    completeButton.style.display = 'none';
+                } else {
+                    completeButton.style.display = 'inline-block';
+                }
+            }
+
+            // แสดง/ซ่อนปุ่มอื่นๆ ตามสถานะ
+            const rejectButton = document.querySelector('button[onclick*="ปฏิเสธแล้ว"]');
+            const revertButton = document.querySelector('button[onclick*="รอดำเนินการ"]');
+
+            if (rejectButton) {
+                // แสดงปุ่มปฏิเสธเมื่อสถานะเป็น "รอดำเนินการ" หรือ "รับแล้ว"
+                rejectButton.style.display = (status === 'รอดำเนินการ' || status === 'รอดำเนินการ-รายงาน' || status === 'รับแล้ว' || status === 'รับแล้ว') ? 'inline-block' : 'none';
+            }
+            if (revertButton) {
+                // แสดงปุ่มกลับสถานะเมื่อสถานะไม่ใช่ "รอดำเนินการ"
+                revertButton.style.display = (status !== 'รอดำเนินการ' && status !== 'รอดำเนินการ-รายงาน') ? 'inline-block' : 'none';
+            }
+        }
+
+        function updateDogFoundReportsPage(reportId, newStatus) {
+            // ใช้ localStorage เพื่อส่งข้อมูลไปยังหน้า dog_found_reports
+            localStorage.setItem('updateReportStatus', JSON.stringify({
+                reportId: reportId,
+                status: newStatus,
+                timestamp: Date.now()
+            }));
+
+            // ส่ง event ไปยัง parent window (ถ้ามี)
+            if (window.opener && !window.opener.closed) {
+                window.opener.postMessage({
+                    type: 'updateReportStatus',
+                    reportId: reportId,
+                    status: newStatus
+                }, '*');
+            }
+        }
+
+        function deleteReport() {
+            if (confirm('คุณต้องการลบรายงานนี้หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้')) {
+                fetch(`/dashboard/delete_dog_found_report/{{ report.id }}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.location.href = '{{ url_for("dog_found_reports") }}';
+                        } else {
+                            alert('เกิดข้อผิดพลาดในการลบรายงาน');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาดในการลบรายงาน');
+                    });
+            }
+        }
+    </script>
+
+    <!-- Image Modal -->
+    <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content" style="background: transparent; border: none;">
+                <div class="modal-header" style="border: none; background: rgba(0,0,0,0.8); color: white;">
+                    <h5 class="modal-title" id="imageModalLabel">
+                        <i class="fas fa-image me-2"></i>รูปภาพหมาจรที่พบ
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center" style="background: rgba(0,0,0,0.8); padding: 20px;">
+                    <img id="modalImage" src="" alt="รูปภาพหมาจร" style="max-width: 100%; max-height: 80vh; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                </div>
+                <div class="modal-footer" style="border: none; background: rgba(0,0,0,0.8); justify-content: center;">
+                    <button type="button" class="btn btn-outline-light me-2" onclick="downloadImage(document.getElementById('modalImage').src, '{{ report.image }}')">
+                        <i class="fas fa-download me-1"></i>ดาวน์โหลด
+                    </button>
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>ปิด
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ฟังก์ชันเปิด Modal แสดงรูปภาพขนาดเต็ม
+        function openImageModal(imageSrc) {
+            const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+            document.getElementById('modalImage').src = imageSrc;
+            modal.show();
+        }
+
+        // ฟังก์ชันดาวน์โหลดรูปภาพ
+        function downloadImage(imageSrc, filename) {
+            const link = document.createElement('a');
+            link.href = imageSrc;
+            link.download = filename || 'dog_found_image.jpg';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // ฟังก์ชันซูมรูปภาพด้วยคีย์บอร์ด
+        document.addEventListener('keydown', function(e) {
+            const modal = document.getElementById('imageModal');
+            if (modal.classList.contains('show')) {
+                const img = document.getElementById('modalImage');
+                if (e.key === 'Escape') {
+                    bootstrap.Modal.getInstance(modal).hide();
+                } else if (e.key === '+' || e.key === '=') {
+                    e.preventDefault();
+                    zoomImage(img, 1.1);
+                } else if (e.key === '-') {
+                    e.preventDefault();
+                    zoomImage(img, 0.9);
+                } else if (e.key === '0') {
+                    e.preventDefault();
+                    resetImageZoom(img);
+                }
+            }
+        });
+
+        // ฟังก์ชันซูมรูปภาพ
+        function zoomImage(img, factor) {
+            const match = img.style.transform ? img.style.transform.match(/scale\(([^)]+)\)/) : null;
+            const currentScale = match ? parseFloat(match[1]) || 1 : 1;
+            const newScale = Math.max(0.5, Math.min(3, currentScale * factor));
+            img.style.transform = `scale(${newScale})`;
+            img.style.transition = 'transform 0.3s ease';
+        }
+
+        // ฟังก์ชันรีเซ็ตซูมรูปภาพ
+        function resetImageZoom(img) {
+            img.style.transform = 'scale(1)';
+            img.style.transition = 'transform 0.3s ease';
+        }
+
+        // ฟังก์ชันซูมด้วยเมาส์
+        document.getElementById('modalImage').addEventListener('wheel', function(e) {
+            e.preventDefault();
+            const factor = e.deltaY > 0 ? 0.9 : 1.1;
+            zoomImage(this, factor);
+        });
+    </script>
+</body>
+
+</html>
